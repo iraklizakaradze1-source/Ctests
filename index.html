@@ -265,7 +265,7 @@ $('#lr').innerHTML=r.length?r.map(({t,b,n,st})=>`<div class="row" onclick="openT
 const R={
 users(){app.innerHTML=`<div style="text-align:center;margin-top:40px"><h1>Wer übt heute?</h1><p class="mut">Choose your profile</p></div><div class="users">${USERS.map(u=>`<div class="ucard" onclick="D.me='${u}';save();go('subject')"><div class="av">${u[0]}</div><h3>${u}</h3></div>`).join('')}</div>`},
 subject(){const nm=esc(D.me[0].toUpperCase()+D.me.slice(1));app.innerHTML=`<div style="text-align:center;margin-top:40px"><h1>Hallo, ${nm}.</h1><p class="mut">What do you want to practice?</p></div><div class="users"><div class="ucard" onclick="D.subj='de';save();go('home')"><div style="font-size:52px;line-height:1;margin-bottom:12px">🇩🇪</div><h3>Deutsch</h3><p class="mut" style="margin:4px 0 0">C-Tests, Blitz, Plurals</p></div><div class="ucard" onclick="D.subj='math';save();go('home')"><div style="font-size:52px;line-height:1;margin-bottom:12px">∑</div><h3>Mathe</h3><p class="mut" style="margin:4px 0 0">Math practice tests</p></div></div>`},
-home(){if(D.subj!=='de'&&D.subj!=='math')return go('subject');const de=D.subj==='de',nm=esc(D.me[0].toUpperCase()+D.me.slice(1)),sw=`<button class="g" style="float:right;margin-top:6px" onclick="go('subject')">Switch subject</button>`;
+home(){if(D.subj!=='de'&&D.subj!=='math')return NR=true,go('subject');const de=D.subj==='de',nm=esc(D.me[0].toUpperCase()+D.me.slice(1)),sw=`<button class="g" style="float:right;margin-top:6px" onclick="go('subject')">Switch subject</button>`;
 app.innerHTML=sw+`<h1>Hallo, ${nm}.</h1>`+(de?`<div class="lab" style="padding-left:0">🇩🇪 Deutsch</div><div class="grid" style="margin-bottom:24px"><div class="card tile" onclick="go('list')"><h2>C-Tests</h2><p class="mut">${ctests().length} test${ctests().length>1?'s':''} available</p></div><div class="card tile" onclick="go('blitz')"><h2>⚡ Blitz</h2><p class="mut">Endless quick rounds, timed</p></div><div class="card tile" onclick="go('plural')"><h2>🧩 Plurals</h2><p class="mut">Singular → plural, common nouns</p></div><div class="card tile" onclick="go('tips')"><h2>💡 Hints &amp; Tricks</h2><p class="mut">Which word fits these letters</p></div>`:`<div class="lab" style="padding-left:0">∑ Mathe</div><div class="grid"><div class="card tile" onclick="go('math')"><h2>Math tests</h2><p class="mut">${MATH.length} test${MATH.length>1?'s':''} available</p></div><div class="card tile" onclick="go('mtrack')"><h2>Targeted practice</h2><p class="mut">Pick topics, drill your weak spots</p></div><div class="card tile" onclick="go('mroad')"><h2>Lernplan</h2><p class="mut">20-day study plan</p></div></div>`)},
 list(){app.innerHTML=`<h1>C-Tests</h1><div class="card fb"><input class="t" id="q" type="search" placeholder="Search title, source or text…" value="${esc(lf.q)}" oninput="lf.q=this.value;LR()" autocomplete="off"><div class="tabs" id="gf"></div><div class="tabs" id="sf"></div></div><div id="of" style="display:flex;justify-content:flex-end;margin:-4px 2px 8px"></div><div class="card" id="lr" style="padding:8px"></div>`;LR()},
 test(){const t=T.test;app.innerHTML=`<div class="bar"><div class="clock" id="clk">0:00</div><div class="btns"><button id="st" onclick="start()">Start</button><button id="ck" onclick="check()" disabled>Check</button><button class="g" onclick="openTest('${t.id}')">Retry</button><button class="g" id="nxt" onclick="nextTest()">Next ▸</button></div></div><div class="card"><div class="src">Source: ${esc(t.source)}</div><h2>${esc(t.title)}</h2>${T.why?`<p class="mut" style="margin:0 0 8px">${T.why}</p>`:''}<div class="wrap"><div class="txt blur" id="txt">${T.tok.map(x=>typeof x==='string'?esc(x):`<span class="gap" data-c="${esc(gAns(x))}">${esc(x.g)}<input disabled autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></span>`).join('')}</div><div class="ov" id="ov">Press Start to show the text</div></div><div id="edbtn" style="margin-top:14px"><button class="g" id="edb" onclick="edStart()">✎ Edit gaps</button></div><div id="edit" style="display:none"><p class="mut" style="margin:0 0 6px">Tap a word to make it a gap. Tap a gap to change its answers or remove it.</p><div class="edtxt" id="edtxt"></div><div id="ep" style="display:none"></div></div><div id="res"></div></div><div class="card" id="att"></div>`;
@@ -3078,11 +3078,17 @@ function mRuleRevisit(t,m){const rc={};m.forEach(([c,i])=>mRl(t.tasks[i],t.id+'#
 return e.length?`<div class="lab" style="padding-left:0;margin-top:10px">Rules to revisit</div><div class="mtc">${e.map(([r,n])=>mChip(MRL[r][0]+(n>1?' ×'+n:''),'--bad')).join('')}</div>`:''}
 // ===== END MATH MISTAKE TRACKER =====
 // ===== BACK ARROW =====
-let NAV=[],NB=false;
-const navCur=()=>view==='test'&&T?{k:'test:'+T.test.id,v:'test',id:T.test.id}:view==='mtest'&&MT?{k:'mtest:'+MT.t.id,v:'mtest',id:MT.t.id}:{k:view,v:view};
-function updBk(){const b=document.getElementById('bk');if(b)b.style.display=(D.me&&NAV.length)?'':'none'}
-function navPush(tk){if(NB)return;const c=navCur();if(c.v==='users'||c.k===tk)return;if(NAV.length&&NAV[NAV.length-1].k===c.k)return;NAV.push(c);if(NAV.length>40)NAV.shift();updBk()}
-function goBack(){const e=NAV.pop();if(!e){updBk();return}NB=true;try{if(e.v==='test')openTest(e.id);else if(e.v==='mtest')openMath(e.id);else go(e.v)}finally{NB=false}updBk()}
+// Every screen is a browser history entry, so the browser's Back/Forward buttons and the arrow in the header share one history.
+let NB=false,NR=true,NI=0; // NB: restoring from history, NR: replace instead of push, NI: position in history
+function updBk(){const b=document.getElementById('bk');if(b)b.style.display=(D.me&&NI>0)?'':'none'}
+function navPush(tk){if(NB)return;const [v,...r]=tk.split(':'),e={v,id:r.join(':')||null,day:v==='mroadday'?window.rdDay:null};
+const c=history.state,same=c&&c.v===e.v&&c.id===e.id&&c.day===e.day;
+if(NR||same){NI=c?c.i:0;history.replaceState({...e,i:NI},'')}else history.pushState({...e,i:++NI},'');NR=false;updBk()}
+function goBack(){history.back()}
+addEventListener('popstate',ev=>{const e=ev.state;if(!e)return;NI=e.i;NB=true;
+try{cm();mdlX();gHide();bz();B=null;if(e.day)window.rdDay=e.day;
+if(!D.me)go('users');else if(e.v==='test'){if(tests().some(t=>t.id===e.id))openTest(e.id);else go('home')}else if(e.v==='mtest')openMath(e.id);else go(e.v)}
+finally{NB=false}updBk()});
 // ===== END BLITZ =====
 
 // ===== ACTIVITY TRACKING =====
@@ -3166,6 +3172,7 @@ const START=new Date(2026,11,6);
 const dayToday=()=>{const n=new Date(),a=new Date(n.getFullYear(),n.getMonth(),n.getDate());return Math.round((a-START)/864e5)+1};
 const dayDate=n=>{const d=new Date(START);d.setDate(d.getDate()+n-1);return d.toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'numeric'})};
 let cur=1;
+Object.defineProperty(window,'rdDay',{get:()=>cur,set:n=>{cur=n}});
 window.openRoadDay=function(i){cur=i;go('mroadday')};
 R.mroad=function(){
 app.innerHTML=`<h1>Lernplan</h1><div class="card"><h2>Tagesablauf</h2><ol style="margin:6px 0 0;padding-left:20px"><li>Themen und Formelsammlung lesen</li><li>Vokabelkarten</li><li>Training: Aufgaben zum Thema aus der Fragenbank (★★★-Themen zuerst und am längsten: sie machen den größten Teil von TUM und Karlsruhe aus)</li><li>Korrektur: nur falsch gelöste Aufgaben 2× richtig lösen (beim ersten Mal richtig = erledigt)</li></ol></div>`+
