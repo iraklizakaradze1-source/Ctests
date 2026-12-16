@@ -3234,6 +3234,7 @@ document.head.appendChild(css2);
 .fx-f{position:absolute;inset:0;border-radius:20px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:22px;color:var(--ink);font-family:ui-serif,Georgia,serif;backface-visibility:hidden;-webkit-backface-visibility:hidden}.fx-f+.fx-f{transform:rotateY(180deg)}
 @media(prefers-reduced-motion:reduce){.fx-in{transition:none}}
 .fx-f b{font-size:34px;line-height:1.2;overflow-wrap:anywhere}.fx-f small{color:var(--mut);font-size:15px}
+.fx-deck.fx-empty{display:grid;place-items:center;color:var(--mut)}.fx-empty{border:2px dashed var(--line);border-radius:20px;background:transparent}
 .fx-btns{display:flex;gap:12px}.fx-btns button{flex:1;padding:13px;border:0;border-radius:12px;color:#fff;font-weight:600;background:#b83b3b}.fx-btns button+button{background:#2e8b57}
 .fx-piles{display:flex;justify-content:space-around;align-items:flex-end;margin-top:26px;min-height:110px}
 .fx-pile{display:flex;flex-direction:column-reverse;align-items:center;gap:2px}.fx-pile i{width:74px;height:5px;border-radius:3px;background:var(--mut)}.fx-pile.k i{background:#2e8b57}.fx-pile span{order:-1;margin-top:6px;font-size:13px}
@@ -3274,11 +3275,27 @@ satisfied=befriedigt (befriedigen)
 const cards=n=>SETS[n].trim().split('\n').filter(l=>l.includes('=')).map(l=>l.split('=').map(x=>x.trim()));
 let W=[],name='';
 const open1=n=>{name=n;W=cards(n);start()};
-const menu=()=>{cur=null;app.innerHTML=`<div class="fx"><h1>🃏 Flashcards</h1><p class="mut">Der kleine Prinz</p>${Object.keys(SETS).map(n=>`<div class="card tile" data-set="${n}"><h2>${n}</h2><p class="mut">${cards(n).length} cards</p></div>`).join('')}</div>`;app.querySelectorAll('[data-set]').forEach(e=>e.onclick=()=>open1(e.dataset.set))};
+const menu=()=>{cur=null;app.innerHTML=`<div class="fx"><h1>🃏 Flashcards</h1><p class="mut">Der kleine Prinz</p>${Object.keys(SETS).map(n=>{const all=cards(n),p=saved(n),left=all.filter(w=>!p.done.includes(w[0])).length;return`<div class="card tile${left?'':' fx-empty'}" data-set="${n}"><h2>${n}</h2><p class="mut">${left?left+' of '+all.length+' left':'Empty · all '+all.length+' learned'}</p></div>`}).join('')}</div>`;app.querySelectorAll('[data-set]').forEach(e=>e.onclick=()=>open1(e.dataset.set))};
 // fresh = not seen yet, retry = missed (wait = cards to show before it returns), done = known
 let fresh=[],retry=[],done=[],cur=null,kind='',flip=false,busy=false;
 const mix=a=>a.slice().sort(()=>Math.random()-.5);
-const start=()=>{fresh=mix(W);retry=[];done=[];cur=null;flip=busy=false;next();draw()};
+// progress is saved in this browser, separately for each profile and chapter
+const key=n=>'fc:'+((typeof D!=='undefined'&&D.me)||'')+':'+n;
+const saved=n=>{try{const p=JSON.parse(localStorage.getItem(key(n)));if(p&&p.done&&p.retry)return p}catch(e){}return{done:[],retry:[]}};
+function store(){
+const r=retry.map(x=>({en:x.w[0],wait:x.wait}));
+if(cur&&kind==='again')r.unshift({en:cur[0],wait:0});
+try{localStorage.setItem(key(name),JSON.stringify({done:done.map(w=>w[0]),retry:r}))}catch(e){}
+}
+const start=()=>{
+const p=saved(name);
+done=W.filter(w=>p.done.includes(w[0]));
+retry=p.retry.map(x=>({w:W.find(w=>w[0]===x.en),wait:x.wait})).filter(x=>x.w);
+fresh=mix(W.filter(w=>!done.includes(w)&&!retry.some(x=>x.w===w)));
+cur=null;flip=busy=false;next();draw()};
+const reset=()=>{try{localStorage.removeItem(key(name))}catch(e){}start()};
+// two taps, so progress is not wiped by accident
+function armReset(b){b.onclick=()=>{if(b.dataset.sure)return reset();b.dataset.sure=1;b.textContent='Tap again to reset';setTimeout(()=>{delete b.dataset.sure;b.textContent='Reset'},3000)}}
 function next(){
 const last=cur,due=retry.findIndex(r=>r.wait<=0);
 if(due>=0){cur=retry.splice(due,1)[0].w;kind='again'}
@@ -3292,18 +3309,19 @@ retry.forEach(r=>r.wait--);
 done=done.filter(w=>w!==cur);
 if(ok)done.push(cur);else retry.push({w:cur,wait:Math.random()<.5?1:2});
 next();
+store();
 }
 const pile=(n,c,l)=>`<div class="fx-pile ${c}">${'<i></i>'.repeat(n)}<span>${l}: ${n}</span></div>`;
 function draw(){
 if(view!=='fc')return;
 const known=done.length,left=W.length-known;
-if(!cur){app.innerHTML=`<div class="fx"><h1>🎉 All ${known} known</h1><div class="fx-piles">${pile(known,'k','Known')}</div><p><button id="fx-re">Start again</button> <button class="g" id="fx-s">All sets</button></p></div>`;$('#fx-re').onclick=start;$('#fx-s').onclick=menu;return}
+if(!cur){app.innerHTML=`<div class="fx"><h1>🎉 All ${known} known</h1><div class="fx-deck fx-empty">Empty</div><div class="fx-piles">${pile(known,'k','Known')}</div><p><button id="fx-re">Reset</button> <button class="g" id="fx-s">All sets</button></p></div>`;armReset($('#fx-re'));$('#fx-s').onclick=menu;return}
 const under=Math.max(0,Math.min(left-1,6));let h='';
 for(let i=under;i>0;i--)h+=`<div class="fx-u" style="transform:translateY(${-i*6}px) scale(${1-i*.025}) rotate(${i%2?i*.5:-i*.5}deg)"></div>`;
 const [en,de]=cur;
 const tag={new:'✨ New word',again:'🔁 You missed this one',review:'👀 Quick review'}[kind];
 const soon=retry.length?`🔁 ${retry.length} missed, coming back`:'';
-app.innerHTML=`<div class="fx"><button class="g" id="fx-s">All sets</button><h1>${name}</h1><div class="fx-top"><span>${left} left</span><span>${known} known</span></div><div class="mut">${soon||'&nbsp;'}</div><div class="fx-deck">${h}<div class="fx-c" id="fx-c" tabindex="0"></div></div><div class="fx-btns"><button id="fx-l">← Again</button><button id="fx-r">I know it →</button></div><div class="fx-piles">${pile(left,'','To learn')}${pile(known,'k','Known')}</div></div><div id="fx-flash"></div>`;
+app.innerHTML=`<div class="fx"><button class="g" id="fx-s">All sets</button> <button class="g" id="fx-re">Reset</button><h1>${name}</h1><div class="fx-top"><span>${left} left</span><span>${known} known</span></div><div class="mut">${soon||'&nbsp;'}</div><div class="fx-deck">${h}<div class="fx-c" id="fx-c" tabindex="0"></div></div><div class="fx-btns"><button id="fx-l">← Again</button><button id="fx-r">I know it →</button></div><div class="fx-piles">${pile(left,'','To learn')}${pile(known,'k','Known')}</div></div><div id="fx-flash"></div>`;
 const c=$('#fx-c'),face=()=>c.classList.toggle('flip',flip);
 c.innerHTML=`<div class="fx-in"><div class="fx-f"><small>${tag}</small><b>${en}</b><small>tap to flip</small></div><div class="fx-f"><small>Deutsch</small><b lang="de">${de}</b><small>${en}</small></div></div>`;
 let x0=null,dx=0;
@@ -3312,7 +3330,7 @@ c.onpointermove=e=>{if(x0===null||busy)return;dx=e.clientX-x0;c.style.transform=
 c.onpointerup=()=>{if(x0===null)return;x0=null;c.style.transition='.25s';if(Math.abs(dx)>90)swipe(dx>0);else{c.style.transform='';tint(true,0);if(Math.abs(dx)<6){flip=!flip;face()}}};
 c.onpointercancel=()=>{x0=null;c.style.transform='';tint(true,0)};
 c.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();flip=!flip;face()}};
-$('#fx-s').onclick=menu;$('#fx-l').onclick=()=>swipe(false);$('#fx-r').onclick=()=>swipe(true);c.focus({preventScroll:true});
+armReset($('#fx-re'));$('#fx-s').onclick=menu;$('#fx-l').onclick=()=>swipe(false);$('#fx-r').onclick=()=>swipe(true);c.focus({preventScroll:true});
 }
 // finish signal: the audio has to be unlocked by a tap or key press, so swipe() calls wake()
 let ac=null;
