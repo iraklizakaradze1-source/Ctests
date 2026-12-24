@@ -1235,6 +1235,126 @@ const sent=t.text.replace(/z\. ?B\./g,'z.B\u2024').split(/(?<=[.!?:][“”"«]?
 sent.forEach((s,n)=>{const g=(s.match(/\{[^{}]*\}/g)||[]).length;if(!g)return;
 const parts=Math.ceil(g/6),size=Math.ceil(g/parts),ctx=n?full(sent[n-1])+' ':'';
 for(let p=0;p<parts;p++){let k=0;BLITZ.push(['v',ctx+s.replace(/\{[^{}]*\}/g,m=>Math.floor(k++/size)===p?m:full(m))])}})})})();
+// ----- Blitz follows the C-test gap rules -----
+const CSKIP=new Set('Mina Kabul Marburg Afghanistan Taliban Jonas Max Lisa Anna Meyer Peters Müller Helmreich Einstein Einsteins Moung Yin Erding München Würzburger Caribbean Berlin Wien Köln Hamburg Wismar Deutschland Deutschlands Spanien Italien Europa Zugspitze'.split(' '));
+// compound:last part – only the last part is halved
+const CPD=Object.fromEntries('Frühstück:stück Sporthalle:halle Wochenende:ende Kopfschmerzen:schmerzen Fahrgäste:gäste Bahnsteig:steig Praktikumsplatz:platz Kinderwagen:wagen Supermarkt:markt Geburtstag:tag Arbeitstag:tag Haltestelle:stelle Blumenstrauß:strauß Schauspieler:spieler Kühlschrank:schrank Überstunden:stunden Ladegerät:gerät Krankenhaus:haus Schneemann:mann Mitarbeiter:arbeiter Autofahrer:fahrer Klassenzimmer:zimmer Großeltern:eltern Bauernhof:hof Fernseher:seher Fußballfan:fan Busfahrer:fahrer Briefkasten:kasten Briefträger:träger Werkstatt:statt Hausarbeit:arbeit Hausarbeiten:arbeiten Kindergarten:garten Krankenschwester:schwester Zahnschmerzen:schmerzen Schwimmbad:bad Tomatensoße:soße Hotelzimmer:zimmer Hausaufgaben:aufgaben Mitbewohner:bewohner Fahrkarte:karte Spielplatz:platz Autofahren:fahren Mitternacht:nacht Weißwurst:wurst Kilometer:meter Lebensgefühle:gefühle Thermalbades:bades Strandrestaurant:restaurant Lagunenbecken:becken Wassergymnastik:gymnastik Wirtschaftskrise:krise Geschäftsführer:führer Reisekostenabrechnung:abrechnung Klimawandel:wandel Küstengebiete:gebiete Weltgesundheitsorganisation:organisation Forscherteam:team Warnhinweisen:hinweisen Zigarettenschachteln:schachteln Tabaksteuer:steuer Zimmersuche:suche Wohngemeinschaft:gemeinschaft Zimmersuchende:suchende Zimmeranbieter:anbieter Gesprächspartner:partner Besichtigungstermin:termin Idealfall:fall Mietvertrag:vertrag Neurowissenschaftler:wissenschaftler Hirnmessungen:messungen Gefühlsreaktionen:reaktionen Arbeitsplatz:platz Verkehrsmittel:mittel Straßenbahn:bahn Hauptverkehrszeiten:zeiten Innenstadt:stadt Flughafen:hafen Nachmittag:mittag Mittagessen:essen Telefonrechnung:rechnung Fernsehgebühren:gebühren Postkarten:karten Stadtverwaltung:verwaltung Arbeitnehmer:nehmer Arbeitstage:tage Wochenenden:enden Urlaubsdauer:dauer Durchschnittszahlen:zahlen Berufsalltag:alltag Regierungswechsel:wechsel Energienutzung:nutzung Muskelkraft:kraft Urlaubsreisen:reisen Reisedokumente:dokumente Reiseführer:führer Wörterbuch:buch Adressenliste:liste Reiseapotheke:apotheke Mietwohnung:wohnung Märchenerzählerin:erzählerin Blickkontakt:kontakt Körperhaltung:haltung'.split(' ').map(x=>x.split(':')));
+// 100 extra one-sentence items. Appended last so older ids (and saved stats) stay the same.
+BLITZ.push(...`Am Morgen trinke ich gern eine Tasse Kaffee.
+Mein Bruder fährt jeden Tag mit dem Rad zur Arbeit.
+Die Kinder spielen am Nachmittag im großen Garten.
+Wir möchten im Sommer ans Meer fahren.
+Sie liest abends oft ein spannendes Buch.
+Der Zug nach Bremen kommt heute leider später.
+Ich muss morgen sehr früh aufstehen.
+Unsere Nachbarn haben einen kleinen braunen Hund.
+Er kauft frisches Obst und Gemüse auf dem Markt.
+Kannst du mir bitte das Salz geben?
+Nach dem Unterricht gehe ich in die Mensa.
+Die Lehrerin erklärt uns die neue Grammatik sehr geduldig.
+Am Sonntag besuchen wir unsere Großmutter auf dem Land.
+Ich habe meinen Schlüssel zu Hause vergessen.
+Das Wetter soll am Wochenende wieder besser werden.
+Meine Schwester arbeitet seit einem Jahr in einer Apotheke.
+Wir suchen eine helle Wohnung mit zwei Zimmern.
+Der Arzt rät mir, mehr Wasser zu trinken.
+Vor der Prüfung konnte ich kaum schlafen.
+Im Winter wird es schon sehr früh dunkel.
+Sie spart ihr Geld für eine lange Reise.
+Die Geschäfte sind an Feiertagen meistens geschlossen.
+Ich rufe dich an, sobald ich angekommen bin.
+Er hat seine Hausaufgaben noch nicht gemacht.
+Bitte bringen Sie Ihren Ausweis zum Termin mit.
+Der Film hat mir überhaupt nicht gefallen.
+Wir treffen uns um sieben Uhr vor dem Kino.
+Meine Eltern wohnen in einem ruhigen Dorf.
+Sie möchte nach dem Studium im Ausland arbeiten.
+Der Bus hält direkt vor unserer Schule.
+Ich interessiere mich sehr für die deutsche Geschichte.
+Heute Abend koche ich eine Suppe für alle.
+Das neue Sofa passt gut in unser Wohnzimmer.
+Du solltest dich bei der Firma schriftlich bewerben.
+Im Park blühen jetzt überall bunte Blumen.
+Er wartet schon eine halbe Stunde auf seine Freundin.
+Wir haben gestern lange über das Problem gesprochen.
+Die Miete ist in dieser Stadt sehr hoch.
+Ich nehme lieber die Treppe als den Aufzug.
+Sie hat sich beim Sport am Knie verletzt.
+Der Kellner bringt uns die Karte und zwei Gläser.
+Nächste Woche fängt mein neuer Sprachkurs an.
+Trotz des Regens machen wir einen Spaziergang.
+Ich habe das Paket schon zur Post gebracht.
+Die Bibliothek bleibt am Montag den ganzen Tag zu.
+Er erinnert sich gern an seine Kindheit.
+Wir müssen unbedingt Brot und Milch kaufen.
+Das Fahrrad meines Vaters ist schon sehr alt.
+Sie spricht drei Sprachen fast ohne Fehler.
+Am Bahnhof gibt es viele kleine Läden.
+Ich freue mich auf die Ferien mit meiner Familie.
+Der Handwerker repariert morgen die kaputte Heizung.
+Nach der Arbeit bin ich oft zu müde zum Kochen.
+Unsere Katze schläft am liebsten auf dem Fensterbrett.
+Hast du schon eine Antwort von der Universität bekommen?
+Die Studenten lernen gemeinsam für die schwere Klausur.
+Er zieht im nächsten Monat in eine andere Stadt.
+Wir haben uns im Urlaub sehr gut erholt.
+Ich brauche eine Brille, weil ich schlecht sehe.
+Das Museum kostet für Schüler keinen Eintritt.
+Sie vergisst nie den Geburtstag ihrer Freunde.
+Der Unfall passierte an einer gefährlichen Kreuzung.
+Mein Kollege hilft mir bei schwierigen Aufgaben.
+Vom Balkon aus sieht man die hohen Berge.
+Ich möchte mein Deutsch so schnell wie möglich verbessern.
+Die Kinder dürfen heute länger wach bleiben.
+Er trägt auch im Winter nur eine dünne Jacke.
+Wir bezahlen die Rechnung lieber mit Karte.
+Der Garten hinter dem Haus braucht viel Pflege.
+Sie erzählt ihrem Sohn jeden Abend eine Geschichte.
+Ich habe den letzten Bus knapp verpasst.
+Im Supermarkt ist das Gemüse heute besonders billig.
+Du kannst gern bei uns übernachten, wenn du möchtest.
+Die Prüfung findet in einem großen Saal statt.
+Er hat seit gestern starke Schmerzen im Rücken.
+Wir gießen die Pflanzen zweimal in der Woche.
+Das Konzert beginnt pünktlich um acht Uhr.
+Ich finde diese Aufgabe leichter als die erste.
+Sie zeigt den Gästen ihre neue Küche.
+Der Schnee macht die Straßen heute sehr glatt.
+Am Abend schreibe ich eine Nachricht an meine Mutter.
+Die Firma sucht dringend einen erfahrenen Fahrer.
+Wir haben keine Zeit für eine lange Pause.
+Er möchte mit dem Rauchen endlich aufhören.
+Ich lege die Zeitung auf den Küchentisch.
+Bei schönem Wetter essen wir draußen im Hof.
+Sie hat ihren Koffer schon am Vorabend gepackt.
+Der Vermieter will die Miete wieder erhöhen.
+Kinder lernen neue Wörter oft sehr schnell.
+Ich gehe zweimal pro Woche zum Schwimmen.
+Das Essen in der Kantine schmeckt heute gut.
+Wir warten gespannt auf das Ergebnis der Wahl.
+Er leiht sich von seinem Freund ein Zelt.
+Die Ärztin untersucht den Jungen sehr gründlich.
+Ohne Wörterbuch verstehe ich den Text kaum.
+Sie fährt lieber mit der Bahn als mit dem Auto.
+Unser Lehrer gibt uns viele nützliche Tipps.
+Ich habe mir ein warmes Paar Socken gekauft.
+Morgen räumen wir gemeinsam den Keller auf.
+Am Ende des Tages waren alle zufrieden.`.split('\n').map(s=>['v',s]));
+// One-sentence items stay quick: 1 gap (short) or 2 gaps, on words the rest of the sentence gives away.
+const EASY=new Set('der die das den dem des ein eine einen einem einer eines ich du er sie es wir mir mich dir dich uns sich mein meine meinen meinem meiner ihr ihre ihren ihrem ihrer sein seine seinen seinem seiner in im am an auf aus bei mit nach von vom zu zum zur für vor über unter um durch gegen ohne als nicht ist sind hat habe haben bin war'.split(' '));
+const OPEN=new Set('sehr gern schon oft heute morgen jetzt bitte lieber wieder noch auch nur fast kaum viel gut zwei drei'.split(' '));
+function easyGaps(text,pref){const parts=text.split(/(\s+)/),c=[];let n=0;
+parts.forEach((tok,i)=>{const m=/^([^\p{L}\p{N}]*)(\p{L}+)([^\p{L}\p{N}]*)$/u.exec(tok);if(/^\s*$/.test(tok))return;const pos=n++;if(!pos||!m||m[2].length<2||CSKIP.has(m[2]))return;
+const w=m[2],l=w.toLowerCase(),noun=w[0]!==l[0],adj=!noun&&!EASY.has(l)&&/(e|en|er|es|em)$/.test(w)&&/^\p{Lu}/u.test(parts[i+2]||'');
+let sc=pref.includes(l)?9:adj||OPEN.has(l)?0:EASY.has(l)?2:w.length>=4?3:1;c.push({i,pos,m,sc:sc+pos/100})});
+const max=n>=7?2:1,pick=[];c.sort((a,b)=>b.sc-a.sc).forEach(x=>{if(pick.length<max&&pick.every(y=>Math.abs(x.pos-y.pos)>2))pick.push(x)});
+pick.forEach(({i,m})=>{const w=m[2],last=CPD[w]||w,k=w.length-last.length+Math.floor(last.length/2);parts[i]=m[1]+'{'+w.slice(0,k)+'|'+w.slice(k)+'}'+m[3]});return parts.join('')}
+function cgap(src,pref=[]){const full=src.replace(/\{([^|{}]*)\|([^{}]*)\}/g,(_,a,m)=>a+m.split('/')[0]).replace(/z\. ?B\./g,'z.B\u2024');
+const cut=/[.!?:][“”"«]?\s+(?=[A-ZÄÖÜ„“"»])/.exec(full),out=s=>s.replace(/\u2024/g,'.');if(!cut)return out(easyGaps(full,pref));
+const at=cut.index+cut[0].length;let n=0,c=0;
+return out(full.slice(0,at)+full.slice(at).split(/(\s+)/).map(tok=>{const m=/^([^\p{L}\p{N}]*)(\p{L}+)([^\p{L}\p{N}]*)$/u.exec(tok);if(!m||m[2].length<2||CSKIP.has(m[2])||c>=22||n++%2)return tok;
+const w=m[2],last=CPD[w]||w,k=w.length-last.length+Math.floor(last.length/2);c++;return m[1]+'{'+w.slice(0,k)+'|'+w.slice(k)+'}'+m[3]}).join(''))}
+(()=>{const seen=new Set();BLITZ.forEach(x=>{const t=cgap(x[1]);x[0]='v';x[1]=seen.has(t)?t.replace(/\{([^|{}]*)\|([^{}]*)\}/g,'$1$2'):t;seen.add(t)})})();
 // ----- Explainer: shows WHY the correct adjective ending is right -----
 const CN={N:'nominative',A:'accusative',D:'dative',G:'genitive'},GN={m:'masc.',f:'fem.',n:'neut.',p:'plural'};
 const TB={w:{Nm:'e',Nf:'e',Nn:'e',Np:'en',Am:'en',Af:'e',An:'e',Ap:'en'},m:{Nm:'er',Nf:'e',Nn:'es',Np:'en',Am:'en',Af:'e',An:'es',Ap:'en'},s:{Nm:'er',Nf:'e',Nn:'es',Np:'e',Am:'en',Af:'e',An:'es',Ap:'e'}};
@@ -1266,7 +1386,8 @@ const PLAB={A:'Akkusativ prepositions',D:'Dativ prepositions',G:'Genitiv preposi
 const bLabel=c=>c==='v'?'vocabulary half-words':c.startsWith('a:')?'adjective ending -'+c.slice(2):c.startsWith('p:')?(PLAB[c.slice(2)]||'prepositions'):c;
 const gapsOf=t=>parse({text:t}).filter(x=>typeof x==='object');
 const catsOf=it=>it.k==='a'?gapsOf(it.t).map(g=>'a:'+g.m.split('/')[0].trim()):[it.k==='p'?'p:'+it.cs:'v'];
-function bItemOf(id){const k=String(id).slice(6);if(k[0]==='p'){const n=+k.slice(1),x=PREP[n];return x?{k:'p',cs:x[1],i:'p'+n,t:x[2].replace(/\[(.+?)\]/g,'$1')}:null}const x=BLITZ[+k];return x?{k:x[0],t:x[1],i:+k}:null}
+const prepGap=x=>cgap(x[2].replace(/\[(.+?)\]/g,'$1'),[...x[2].matchAll(/\[(.+?)\]/g)].map(m=>m[1].toLowerCase()));
+function bItemOf(id){const k=String(id).slice(6);if(k[0]==='p'){const n=+k.slice(1),x=PREP[n];return x?{k:'v',i:'p'+n,t:prepGap(x)}:null}const x=BLITZ[+k];return x?{k:x[0],t:x[1],i:+k}:null}
 const bPlain=t=>t.replace(/\{([^|{}]*)\|([^{}]*)\}/g,(_,g,m)=>g+m.split('/')[0].trim());
 function bStats(u){const ex={},ms={},items={};
 D.attempts.filter(a=>a.user===u&&isBl(a)).sort((x,y)=>x.ts-y.ts).forEach(a=>{const it=bItemOf(a.testId);if(!it)return;(items[a.testId]=items[a.testId]||[]).push(a);
@@ -1291,7 +1412,7 @@ const cats=Object.keys(st.ex).filter(c=>st.ex[c]>=4&&st.ms[c]>0).sort((a,b)=>bRa
 const its=Object.entries(st.items).map(([id,h])=>[id,h.reduce((a,x)=>a+x.total-x.correct,0)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,3);
 if(!cats.length&&!its.length)return'';
 return`<div class="card"><div class="lab" style="padding-left:0">Your weak spots in Blitz</div>${cats.map(c=>`<div class="tw"><b style="min-width:3.5em;font:600 16px system-ui,sans-serif">${Math.round(st.ms[c]/st.ex[c]*100)}%</b><span style="color:var(--ink)">${esc(bLabel(c))} <span class="mut">· ${st.ms[c]} of ${st.ex[c]} missed</span></span></div>`).join('')}${its.length?`<div class="lab" style="padding-left:0;margin-top:10px">Most missed sentences</div>`+its.map(([id,n])=>{const it=bItemOf(id);return it?`<div class="mut" style="margin:4px 0">${n}× · ${esc(bPlain(it.t).slice(0,90))}</div>`:''}).join(''):''}</div>`}
-R.blitz=function(){bz();B=null;app.innerHTML=`<h1>⚡ Blitz</h1><div class="card"><p class="mut" style="margin-top:0">Endless quick items – it only stops when you press <b>End Blitz</b>, then you see your score. Each starts with an intact sentence for context, then a few gaps. <b>Space / Enter</b> jumps to the next gap, Enter in the last gap submits. Timeout submits automatically.</p><button onclick="bStart()">Start</button><p class="mut" style="margin:10px 0 0;font-size:13px">Sentences are picked from your own mistakes: items you missed recently, items due for review, and the endings and prepositions you get wrong most.</p></div>${bWeak()}${bInfo()}`};
+R.blitz=function(){bz();B=null;app.innerHTML=`<h1>⚡ Blitz</h1><div class="card"><p class="mut" style="margin-top:0">Endless quick items – it only stops when you press <b>End Blitz</b>, then you see your score. One-sentence items have only 1–2 gaps. In longer items the first sentence is intact, then the second half of every second word is missing (compounds: half of the last part). <b>Space / Enter</b> jumps to the next gap, Enter in the last gap submits. Timeout submits automatically.</p><button onclick="bStart()">Start</button><p class="mut" style="margin:10px 0 0;font-size:13px">Sentences are picked from your own mistakes: items you missed recently, and items due for review.</p></div>${bWeak()}${bInfo()}`};
 function bQueue(){const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const bl0=BLITZ.map((x,i)=>({i,k:x[0],t:x[1]}));return sh([...sh(pItems()).slice(0,4),...sh(bl0.filter(x=>x.k==='a')).slice(0,3),...sh(bl0.filter(x=>x.k==='v')).slice(0,3)])}
 function bStart(){bz();B={q:[],n:0,streak:0,max:0,res:[],iv:null,to:null,mode:'smart',recent:[]};bNext()}
@@ -1395,7 +1516,7 @@ const pwhy=it=>`<b>${it.pre}</b> ${PR[it.cs]}`;
 const half=w=>{const n=Math.max(1,Math.floor(w.length/2));return'{'+w.slice(0,n)+'|'+w.slice(n)+'}'};
 const gk=p=>Object.keys(PG).find(k=>PG[k].includes(p));
 const ALLP=Object.values(PG).flat();
-function pItems(){return PREP.map((x,i)=>({i:'p'+i,k:'p',pre:x[0],cs:x[1],t:x[2].replace(/\[(.+?)\]/g,(_,w)=>Math.random()<.5?half(w):w)}))}
+function pItems(){return PREP.map((x,i)=>({i:'p'+i,k:'v',t:prepGap(x)}))}
 function bInfo(){const info=Object.keys(PG).map(k=>{const[nm,sub,c]=PGI[k];return`<div class="pc" style="--c:var(${c})"><div class="ph" style="cursor:default">${nm}</div><div class="ps">${sub}</div>${PG[k].map(p=>`<span class="pp">${p}</span>`).join('')}</div>`}).join('');
 const ar=[['Akk','--acc','den','die','das','die'],['Dat','--ok','dem','der','dem','den'],['Gen','--vio','des','der','des','der']].map(r=>`<tr><td style="color:var(${r[1]})">${r[0]}</td>${r.slice(2).map(x=>`<td>${x}</td>`).join('')}</tr>`).join('');
 return`<div class="card"><div class="lab" style="padding-left:0">Präpositionen cheat sheet</div><div class="pg">${info}</div><table class="pa"><tr><th></th><th>m</th><th>f</th><th>n</th><th>pl</th></tr>${ar}</table></div>`}
