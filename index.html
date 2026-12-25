@@ -232,6 +232,7 @@ const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const isMV=v=>v==='math'||v==='mtest'||v==='mtrack'||v==='mderpick'||v==='mder'||v==='mroad'||v==='mroadday';
 let view='users',T=null,stTab='sum';
 function parse(t){const tok=[];let last=0,i=0,m;const re=/\{([^|{}]*)\|([^{}]*)\}/g;while((m=re.exec(t.text))){tok.push(t.text.slice(last,m.index));tok.push({i:i++,g:m[1],m:m[2]});last=re.lastIndex}tok.push(t.text.slice(last));return tok}
+function latest(u,id){const a=D.attempts.filter(a=>a.user===u&&a.testId===id).sort((x,y)=>x.ts-y.ts).pop();return a?a.correct/a.total:0}
 function best(u,id){return D.attempts.filter(a=>a.user===u&&a.testId===id).reduce((m,a)=>Math.max(m,a.correct/a.total),0)}
 function lbR(){const m=document.getElementById('m-lb');if(m)m.innerHTML=lbHtml()}
 function lbRefresh(){const m=document.getElementById('m-lb');if(m&&m.classList.contains('open'))m.innerHTML=lbHtml()}
@@ -265,7 +266,7 @@ const grp=t=>t.title.includes(' · ')?t.title.split(' · ')[0]:'Eigene';
 function tg(k,v){const i=lf[k].indexOf(v);i<0?lf[k].push(v):lf[k].splice(i,1);if(!lf.g.includes(DWG))lf.t=[];LR()}
 function setF(k,v){if(k==='all'){lf.q='';lf.g=[];lf.t=[];lf.s='all';lf.o='need';$('#q').value=''}else{lf[k]=v;if(k==='g'||k==='t')lf.t=[];if(k==='g')lf.g=[]}LR()}
 function LR(){
-const all=ctests().map(t=>({t,g:grp(t),b:best(D.me,t.id),st:tstat(D.me,t.id),n:parse(t).filter(x=>typeof x==='object').length})),q=lf.q.trim().toLowerCase();
+const all=ctests().map(t=>({t,g:grp(t),b:latest(D.me,t.id),st:tstat(D.me,t.id),n:parse(t).filter(x=>typeof x==='object').length})),q=lf.q.trim().toLowerCase();
 const hit=x=>{if(!q)return true;const hay=(x.t.title+' '+x.t.source+' '+x.t.text.replace(/[{}|]/g,'')).toLowerCase();return q.split(/\s+/).every(w=>hay.includes(w))};
 const inG=x=>!lf.g.length||lf.g.includes(x.g),found=all.filter(hit);
 const chip=(on,act,label,count)=>`<button class="fc${on?' on':''}" aria-pressed="${on}" data-f="${esc(act)}" onclick="${act}">${label}<span>${count}</span></button>`;
@@ -279,12 +280,12 @@ if(focus){const b=[...document.querySelectorAll('.fc')].find(e=>e.dataset.f===fo
 const r=pool.filter(x=>inG(x)&&subOk(x.t));
 const S={need:(a,c)=>c.st.need-a.st.need,hi:(a,c)=>(c.st.n?c.b:-1)-(a.st.n?a.b:-1)};if(S[lf.o])r.sort(S[lf.o]);
 const dirty=q||lf.g.length||lf.s!=='all',na=(lf.s!=='all'?1:0)+lf.g.length+lf.t.length;
-$('#so').innerHTML=[['need','Needs practice'],['def','Original order'],['hi','Highest score']].map(([v,n])=>chip(lf.o===v,`lf.o='${v}';LR()`,n,'')).join('');
+$('#so').innerHTML=[['need','Needs practice'],['def','Original order'],['hi','Latest score']].map(([v,n])=>chip(lf.o===v,`lf.o='${v}';LR()`,n,'')).join('');
 if(focus&&focus.startsWith('lf.o'))[...document.querySelectorAll('.fc')].find(e=>e.dataset.f===focus).focus();
 $('#fbtn').textContent=na?`Filters (${na})`:'Filters';
 $('#fshow').textContent=`Show ${r.length} text${r.length===1?'':'s'}`;
 $('#of').innerHTML=dirty?`<span class="mut" aria-live="polite">${r.length} of ${all.length} texts</span><button class="g" onclick="setF('all')">Clear</button>`:'';
-const row=({t,b,n,st})=>`<div class="row" onclick="openTest('${t.id}')"><div><div class="rt">${esc(t.title)}</div><div class="mut">${esc(t.source)}</div></div><div class="rr"><span class="chip${st.gold?' gold':''}" style="--c:var(${st.c})" title="${st.n?st.n+' attempt'+(st.n>1?'s':''):'Not tried yet'}">${st.gold?'★ ':''}${st.label}</span><span class="mut">${n} gaps</span><b>${st.n?'best '+Math.round(b*100)+'%':'–'}</b></div></div>`;
+const row=({t,b,n,st})=>`<div class="row" onclick="openTest('${t.id}')"><div><div class="rt">${esc(t.title)}</div><div class="mut">${esc(t.source)}</div></div><div class="rr"><span class="chip${st.gold?' gold':''}" style="--c:var(${st.c})" title="${st.n?st.n+' attempt'+(st.n>1?'s':''):'Not tried yet'}">${st.gold?'★ ':''}${st.label}</span><span class="mut">${n} gaps</span><b>${st.n?'last '+Math.round(b*100)+'%':'–'}</b></div></div>`;
 const onlyDW=lf.g.length===1&&lf.g[0]===DWG;
 $('#lr').innerHTML=!r.length?'<div class="mut" style="padding:18px">No texts match. Clear a filter to see more.</div>':!onlyDW?r.map(row).join(''):Object.entries(DWSUBS).map(([k,l])=>{const x=r.filter(y=>dwTopic(y.t)===k);return x.length?`<h3 class="fhead">${l}</h3><div>${x.map(row).join('')}</div>`:''}).join('')}
 const R={
@@ -2674,8 +2675,8 @@ document.addEventListener('scroll',gHide,true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')gHide()});
 // ===== END MATH WORD HELP =====
 const mHist=()=>(D.mth=D.mth||{})[D.me]||(D.mth[D.me]=[]);
-R.math=function(){app.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h1>∑ Mathe</h1><button onclick="go('mtrack')">Targeted practice</button></div><p class="mut" style="font-size:12px;margin:2px 4px 0">${mCloudTxt()}</p><div class="card" style="padding:8px">${MATH.map(t=>{const A=mHist().filter(a=>a.tid===t.id),b=A.reduce((m,a)=>Math.max(m,a.ok/a.total),0),n=t.tasks.reduce((s,k)=>s+k.f.reduce((a,f)=>a+mCnt(f),0),0);
-return`<div class="row" onclick="openMath('${t.id}')"><div><div class="rt">${esc(t.title)}</div><div class="mut">${esc(t.source)}</div></div><div class="rr"><span class="chip" style="--c:var(--${t.mins?'amb':'mut'})">${t.mins?t.mins+' min limit':'no time limit'}</span><span class="chip" style="--c:var(--${t.calc===true?'ok':t.calc===false?'bad':'mut'})">${calcTxt(t)}</span><span class="mut">${n} answers</span><b>${A.length?'best '+Math.round(b*100)+'%':'–'}</b></div></div>`}).join('')}</div>`};
+R.math=function(){app.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h1>∑ Mathe</h1><button onclick="go('mtrack')">Targeted practice</button></div><p class="mut" style="font-size:12px;margin:2px 4px 0">${mCloudTxt()}</p><div class="card" style="padding:8px">${MATH.map(t=>{const A=mHist().filter(a=>a.tid===t.id),x=A.slice().sort((p,q)=>(p.ts||0)-(q.ts||0)).pop(),b=x?x.ok/x.total:0,n=t.tasks.reduce((s,k)=>s+k.f.reduce((a,f)=>a+mCnt(f),0),0);
+return`<div class="row" onclick="openMath('${t.id}')"><div><div class="rt">${esc(t.title)}</div><div class="mut">${esc(t.source)}</div></div><div class="rr"><span class="chip" style="--c:var(--${t.mins?'amb':'mut'})">${t.mins?t.mins+' min limit':'no time limit'}</span><span class="chip" style="--c:var(--${t.calc===true?'ok':t.calc===false?'bad':'mut'})">${calcTxt(t)}</span><span class="mut">${n} answers</span><b>${A.length?'last '+Math.round(b*100)+'%':'–'}</b></div></div>`}).join('')}</div>`};
 function openMath(id,jump){if(id==='prac'&&!MPR.last)return go('mtrack');navPush('mtest:'+id);if(MT&&MT.timer)clearInterval(MT.timer);view='mtest';MT={t:id==='prac'?MPR.last:MALL().find(x=>x.id===id),started:false,done:false,jump:jump==null?null:jump};R.mtest();window.scrollTo(0,0)}
 const mRow=p=>({a:[],p:p||null}),mCh=c=>({t:'c',c,p:null}),mIdx=n=>n.p.a.indexOf(n);
 function mNode(t,n){const x={t,rows:[],p:null};for(let k=0;k<n;k++)x.rows.push(mRow(x));return x}
