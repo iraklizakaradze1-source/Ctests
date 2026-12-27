@@ -345,7 +345,7 @@ const fromUnits=u=>u.map(x=>x.t==='g'?'{'+x.g+'|'+x.a.filter(Boolean).join('/')+
 const edGaps=()=>T.ed.u.filter(x=>x.t==='g').length;
 function edSave(){const t=T.test,text=fromUnits(T.ed.u),b=baseTests().find(x=>x.id===t.id),same=text===b.text;if(same&&!D.edits[t.id]){T.test=b;return}
 const r=same?{id:t.id,text:'',reset:true,ts:Date.now(),by:D.me}:{id:t.id,text,ts:Date.now(),by:D.me};D.edits[t.id]=r;T.test=Object.assign({},b,{text});save();push('edits',r)}
-function edStart(){if(!T||(T.started&&!T.checked))return;T.ed={u:toUnits(T.test.text),sel:-1,n:1};['.wrap','#res','#edbtn'].forEach(q=>{const e=document.querySelector(q);if(e)e.style.display='none'});$('#edit').style.display='';edBar();edTxt();edPanel()}
+function edStart(){if(!T||(T.started&&!T.checked))return;T.ed={u:toUnits(T.test.text),sel:-1,n:1};['.wrap','#res','#edbtn','#nts','#ntb'].forEach(q=>{const e=document.querySelector(q);if(e)e.style.display='none'});$('#edit').style.display='';edBar();edTxt();edPanel()}
 function edDone(){mdlX();openTest(T.test.id)}
 function edBar(){const n=edGaps();document.querySelector('.bar').innerHTML=`<div><div class="clock" style="font-size:22px">${n} gap${n===1?'':'s'}</div><div class="mut" style="font-size:12px">Editing · ${cloudOk?'☁ saved to cloud':'saved on this device'}</div></div><div class="btns"><button class="g" onclick="edReset()"${isEdited(T.test.id)?'':' disabled'}>Reset text</button><button onclick="edDone()">Done</button></div>`}
 function edTxt(){const E=T.ed;$('#edtxt').innerHTML=E.u.map((x,i)=>{
@@ -3099,6 +3099,7 @@ const B='https://www.gstatic.com/firebasejs/10.12.2/',{initializeApp}=await impo
 const rt=F.getDatabase(initializeApp(FIREBASE_CONFIG));cloud={set:(col,o)=>F.set(F.ref(rt,col+'/'+String(o.id)),JSON.parse(JSON.stringify(o)))};
 const sub=(col,key)=>F.onValue(F.ref(rt,col),s=>{const v=s.val()||{},rows=Object.values(v).map(r=>{if(key==='attempts')r.mistakes=r.mistakes||[];return r}),ids=new Set(rows.map(r=>String(r.id))),loc=D[key];rows.forEach(r=>{if(!loc.some(x=>String(x.id)===String(r.id)))loc.push(r)});if(!seeded[col]){seeded[col]=1;loc.forEach(x=>{if(!ids.has(String(x.id)))push(col,x)})}cloudOk=true;save();hdr();if(['home','list','stats'].includes(view))R[view]();lbRefresh()},e=>{cloudOk=false;console.warn(e)});
 sub('attempts','attempts');sub('tests','tests');
+F.onValue(F.ref(rt,'notes'),sn=>{const v=sn.val()||{},L=ntAll();Object.values(v).forEach(r=>{const k=ntKey(r.user,r.testId,r.gap);if(!L[k]||L[k].ts<r.ts)L[k]=r});Object.values(L).forEach(l=>{if(!Object.values(v).some(r=>r.id===l.id&&r.ts>=l.ts))ntPush(l)});save();ntMarks()},e=>console.warn(e));
 F.onValue(F.ref(rt,'edits'),sn=>{const v=sn.val()||{};let ch=false;Object.values(v).forEach(r=>{if(!r||!r.id)return;const l=D.edits[r.id];if(!l||(l.ts||0)<(r.ts||0)){D.edits[r.id]=r;ch=true}});Object.values(D.edits).forEach(l=>{const r=v[l.id];if(!r||(r.ts||0)<(l.ts||0))push('edits',l)});cloudOk=true;if(ch){save();if(['home','list','stats'].includes(view))R[view]()}},e=>{cloudOk=false;console.warn(e)});
 F.onValue(F.ref(rt,'mth'),sn=>{const v=sn.val()||{};D.mth=D.mth||{};Object.values(v).forEach(r=>{if(!r||!r.user||!r.id)return;const l=D.mth[r.user]=D.mth[r.user]||[];if(!l.some(x=>x.id===r.id))l.push(r)});Object.values(D.mth).forEach(l=>l.forEach(x=>{if(x.id&&!v[x.id])push('mth',x)}));cloudOk=true;save();lbRefresh();if(view==='mtrack')R.mtrack();if(view==='math')R.math();hdr()},e=>{cloudOk=false;console.warn(e)});
 F.onValue(F.ref(rt,'time'),sn=>{const v=sn.val()||{};RT={};Object.values(v).forEach(r=>{if(r&&r.user&&r.day&&r.id&&okRow(r))RT[r.id]=r});
@@ -3485,4 +3486,48 @@ R.diag=function(){const T1=tests().filter(t=>t.cat==='diag'),A=D.attempts.filter
 app.innerHTML='<h1>Diagnostics</h1><div class="card" style="padding:8px">'+T1.map(t=>{const st=tstat(D.me,t.id);return `<div class="row" onclick="openTest('${t.id}')"><div><div class="rt">${esc(t.title)}</div><div class="mut">${esc(t.source)}</div></div><div class="rr"><span class="chip" style="--c:var(${st.c})">${st.label}</span><span class="mut">125 gaps</span><b>${st.n?'last '+Math.round(latest(D.me,t.id)*100)+'%':'–'}</b></div></div>`}).join('')+'</div>'+(A.length?'<div class="card"><h2>Progress</h2>'+A.map(a=>`<p><b>${new Date(a.ts).toLocaleString()}</b> · ${esc(a.testTitle)}<br>${a.correct}/${a.total} (${Math.round(a.correct/a.total*100)}%) · ${fmt(a.secs)}${a.per?' · Texts 1–5: '+a.per.join(', '):''}</p>`).join('')+'<button class="g" id="dexp">Download results</button></div>':'');
 const b=$('#dexp');if(b)b.onclick=()=>{const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(A,null,1)],{type:'application/json'}));l.download='diagnostics-'+D.me+'.json';l.click()}};
 </script>
+<style>
+#txt.nshow .gap.had:not(.ok):not(.wrong) input{border-bottom-color:rgba(205,133,82,.75)}
+.gap[data-n]:hover::before,.gap[data-n]:focus-within::before{content:attr(data-n);position:absolute;bottom:108%;left:0;z-index:6;background:var(--btn);color:var(--bi);font:400 13px/1.5 system-ui,sans-serif;padding:3px 10px;border-radius:6px;width:max-content;max-width:min(260px,80vw);white-space:normal}
+.gap.wrong::after,.gap.wrong::before{display:none}
+.ntp{position:absolute;bottom:100%;left:0;padding-bottom:5px;z-index:8;display:none}
+.gap.wrong:hover .ntp,.gap.wrong:focus-within .ntp,.gap.open .ntp{display:block}
+#txt.editing .gap:not(.open) .ntp,#txt.editing .gap:not(.open)::before{display:none}
+.ntc{display:flex;align-items:center;gap:5px;font:400 13px/1.5 system-ui,sans-serif;white-space:nowrap}
+.ntb1,.gap .ntc button,.gap .ntc input{background:var(--btn);color:var(--bi);border:0;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.ntb1{display:flex;gap:8px;padding:4px 10px}
+.ntc em{font-style:normal;opacity:.7;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.gap .ntc button{display:grid;place-items:center;width:28px;height:28px;flex:none;padding:0;margin:0;cursor:pointer}
+.gap .ntc input{font:inherit;width:min(16em,50vw);height:28px;padding:0 10px;margin:0;outline-offset:1px}
+</style>
+<script>
+const ntAll=()=>D.notes||(D.notes={});
+const ntKey=(u,t,i)=>u+'__'+t+'__'+i;
+const ntGaps=()=>T.tok.filter(x=>typeof x==='object');
+function ntGet(i){const r=ntAll()[ntKey(D.me,T.test.id,i)],g=ntGaps()[i];return r&&g&&r.given===g.g?r.t:''}
+function ntHad(){const g=ntGaps(),h=new Set();D.attempts.filter(a=>a.user===D.me&&a.testId===T.test.id).forEach(a=>(a.mistakes||[]).forEach(m=>{if(g[m.gap]&&g[m.gap].g===m.given)h.add(m.gap)}));return h}
+function ntPush(r){if(cloud){try{const p=cloud.set('notes',r);if(p&&p.catch)p.catch(e=>console.warn(e))}catch(e){console.warn(e)}}}
+function ntSet(i,el,send){const r={id:ntKey(D.me,T.test.id,i),user:D.me,testId:T.test.id,gap:i,given:ntGaps()[i].g,t:el.value.trim(),ts:Date.now()};
+ntAll()[r.id]=r;save();if(send)ntPush(r);ntMarks()}
+function ntMarks(){if(view!=='test'||!T)return;const h=ntHad();document.querySelectorAll('#txt .gap').forEach((e,i)=>{const n=ntGet(i);e.classList.toggle('had',h.has(i));n?e.setAttribute('data-n',n):e.removeAttribute('data-n')});
+const b=document.getElementById('ntb');if(b)b.style.display=h.size&&!T.ed?'':'none';}
+function ntToggle(){T.show=!T.show;$('#txt').classList.toggle('nshow',T.show);$('#ntb').textContent=T.show?'Hide notes':'Unhide notes';}
+const ntTest=R.test;R.test=function(){ntTest.apply(this,arguments);
+$('.wrap').insertAdjacentHTML('afterend','<div id="nts"></div>');
+$('#nxt').insertAdjacentHTML('beforebegin','<button class="g" id="ntb" onclick="ntToggle()">Unhide notes</button> ');ntMarks()};
+const ntCheck=check;check=function(){if(!T.started||T.checked)return;ntCheck();
+ntMarks();document.querySelectorAll('#txt .gap').forEach((e,i)=>{if(e.classList.contains('wrong'))ntPop(e,i)})};
+function ntClose(e){e.classList.remove('open');$('#txt').classList.remove('editing')}
+function ntPop(e,i){const p=document.createElement('span');p.className='ntp';e.appendChild(p);e.tabIndex=0;
+const fit=()=>{p.style.marginLeft='0';const r=p.getBoundingClientRect(),over=r.right-(document.documentElement.clientWidth-8),under=8-r.left;p.style.marginLeft=(over>0?-over:under>0?under:0)+'px'};
+const view=()=>{const o=p.querySelector("input");if(o)o.onblur=null;const n=ntGet(i);p.innerHTML=`<span class="ntc"><span class="ntb1"><b>${esc(e.dataset.c)}</b>${n?`<em>${esc(n)}</em>`:''}</span><button type="button" aria-label="${n?'Edit comment':'Add comment'}" title="${n?'Edit comment':'Add comment'}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg></button></span>`;
+p.querySelector('button').onclick=ev=>{ev.stopPropagation();edit()}};
+const edit=()=>{p.innerHTML=`<span class="ntc"><span class="ntb1"><b>${esc(e.dataset.c)}</b></span><input placeholder="Why did you miss it?" aria-label="Comment"><button type="button" aria-label="Save comment" title="Save"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></span>`;
+e.classList.add('open');$('#txt').classList.add('editing');const f=p.querySelector('input');f.value=ntGet(i);f.focus();fit();
+const done=()=>{ntSet(i,f,1);ntClose(e);view();e.focus()};
+f.oninput=()=>ntSet(i,f);f.onkeydown=ev=>{ev.stopPropagation();if(ev.key==='Enter'){ev.preventDefault();done()}else if(ev.key==='Escape'){ntClose(e);view()}};
+f.onblur=ev=>{if(!p.contains(ev.relatedTarget)){ntSet(i,f,1);ntClose(e);view()}};p.querySelector('button').onclick=done};
+e.onmouseenter=e.onfocus=e.onclick=fit;view()}
+</script>
+
 </body></html>
