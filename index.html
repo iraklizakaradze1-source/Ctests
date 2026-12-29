@@ -1441,7 +1441,7 @@ B.iv=setInterval(()=>{const rem=c.total-(Date.now()-c.t0);$('#bb').style.width=M
 function bSubmit(){const b=B;if(!b||b.cur.done)return;const c=b.cur;c.done=true;c.doneAt=Date.now();clearInterval(b.iv);
 const el=Math.min(c.total,Date.now()-c.t0),secs=Math.round(el/1000),frac=Math.max(0,1-el/c.total);
 const gaps=c.tok.filter(x=>typeof x==='object'),els=document.querySelectorAll('#bt .gap'),mistakes=[];let ok=0;
-gaps.forEach((g,i)=>{const inp=els[i].querySelector('input'),v=inp.value.trim();inp.disabled=true;if(g.m.split('/').some(x=>x.trim().toLowerCase()===v.toLowerCase())){ok++;els[i].classList.add('ok')}else{els[i].classList.add('wrong');mistakes.push({gap:i,given:g.g,typed:v,correct:g.g+g.m})}});
+gaps.forEach((g,i)=>{const inp=els[i].querySelector('input'),v=inp.value.trim();inp.disabled=true;const fix=g.m.split('/').map(x=>x.trim()).find(a=>typoOk(g.g,a,v));if(g.m.split('/').some(x=>x.trim().toLowerCase()===v.toLowerCase())){ok++;els[i].classList.add('ok')}else if(fix){ok++;els[i].classList.add('ok','typo');els[i].dataset.fix='typo: '+g.g+fix}else{els[i].classList.add('wrong');mistakes.push({gap:i,given:g.g,typed:v,correct:g.g+g.m})}});
 const perfect=!mistakes.length;b.streak=perfect?b.streak+1:0;b.max=Math.max(b.max,b.streak);
 b.res.push({ok,total:gaps.length,mistakes:mistakes.map(m=>({...m,why:why(c,m)}))});
 const plain=c.it.t.replace(/\{[^|{}]*\|[^{}]*\}/g,'').replace(/\s+/g,' ').trim();
@@ -3104,7 +3104,7 @@ function push(col,o){if(!cloud)return;try{const p=cloud.set(col,o);if(p&&p.catch
 (async()=>{try{if(!FIREBASE_CONFIG.databaseURL||FIREBASE_CONFIG.databaseURL.includes('YOUR'))return;
 const B='https://www.gstatic.com/firebasejs/10.12.2/',{initializeApp}=await import(B+'firebase-app.js'),F=await import(B+'firebase-database.js');
 const rt=F.getDatabase(initializeApp(FIREBASE_CONFIG));cloud={set:(col,o)=>F.set(F.ref(rt,col+'/'+String(o.id)),JSON.parse(JSON.stringify(o)))};
-const sub=(col,key)=>F.onValue(F.ref(rt,col),s=>{const v=s.val()||{},rows=Object.values(v).map(r=>{if(key==='attempts')r.mistakes=r.mistakes||[];return r}),ids=new Set(rows.map(r=>String(r.id))),loc=D[key];rows.forEach(r=>{if(!loc.some(x=>String(x.id)===String(r.id)))loc.push(r)});if(!seeded[col]){seeded[col]=1;loc.forEach(x=>{if(!ids.has(String(x.id)))push(col,x)})}cloudOk=true;save();hdr();if(['home','list','stats'].includes(view))R[view]();lbRefresh()},e=>{cloudOk=false;console.warn(e)});
+const sub=(col,key)=>F.onValue(F.ref(rt,col),s=>{const v=s.val()||{},rows=Object.values(v).map(r=>{if(key==='attempts')r.mistakes=r.mistakes||[];return r}),ids=new Set(rows.map(r=>String(r.id))),loc=D[key];rows.forEach(r=>{const j=loc.findIndex(x=>String(x.id)===String(r.id));if(j<0)loc.push(r);else if((r.ov||0)>(loc[j].ov||0))loc[j]=r});if(!seeded[col]){seeded[col]=1;loc.forEach(x=>{if(!ids.has(String(x.id)))push(col,x)})}cloudOk=true;save();hdr();if(['home','list','stats'].includes(view))R[view]();lbRefresh()},e=>{cloudOk=false;console.warn(e)});
 sub('attempts','attempts');sub('tests','tests');
 F.onValue(F.ref(rt,'notes'),sn=>{const v=sn.val()||{},L=ntAll();Object.values(v).forEach(r=>{const k=ntKey(r.user,r.testId,r.gap);if(!L[k]||L[k].ts<r.ts)L[k]=r});Object.values(L).forEach(l=>{if(!Object.values(v).some(r=>r.id===l.id&&r.ts>=l.ts))ntPush(l)});save();ntMarks()},e=>console.warn(e));
 F.onValue(F.ref(rt,'edits'),sn=>{const v=sn.val()||{};let ch=false;Object.values(v).forEach(r=>{if(!r||!r.id)return;const l=D.edits[r.id];if(!l||(l.ts||0)<(r.ts||0)){D.edits[r.id]=r;ch=true}});Object.values(D.edits).forEach(l=>{const r=v[l.id];if(!r||(r.ts||0)<(l.ts||0))push('edits',l)});cloudOk=true;if(ch){save();if(['home','list','stats'].includes(view))R[view]()}},e=>{cloudOk=false;console.warn(e)});
@@ -3550,6 +3550,107 @@ const i=[...document.querySelectorAll('#bt .gap')].indexOf(e),g=B.cur.tok.filter
 const fit=n>0&&g.m.split('/').some(a=>{const L=a.trim().length;return n===L||n===L-1});
 e.classList.toggle('near',fit);e.classList.toggle('off',n>0&&!fit)});
 </script>
+<style>
+#bt .gap.typo input{border-bottom:2px dashed #cd9a52}
+#bt .gap.typo::after{content:attr(data-fix);display:block;position:absolute;top:100%;bottom:auto;left:0;background:none;padding:0;font:500 11px/1.2 system-ui,sans-serif;color:#cd9a52;white-space:nowrap}
+</style>
+<script>
+/* Blitz typo forgiveness: ONE finger slip per gap. Anything that could be spelling or grammar stays wrong. */
+const KEYS={q:'wa',w:'qeas',e:'wrsd',r:'etdf',t:'rfg',u:'ihj',i:'uojk',o:'ipkl',p:'ol',a:'qws',s:'awedx',d:'serfcx',f:'drtgvc',g:'ftbvh',h:'gujnb',j:'huikmn',k:'jiolm',l:'kop',x:'sdc',c:'xdfv',v:'cfgb',b:'vghn',n:'bhjm',m:'njk'};
+let ctWords;
+function realWord(w){if(!ctWords){ctWords=new Set();const add=t=>(t.replace(/\{([^|{}]*)\|([^{}]*)\}/g,(_,a,m)=>a+m.split('/')[0]).toLowerCase().match(/\p{L}+/gu)||[]).forEach(x=>ctWords.add(x));tests().forEach(t=>add(t.text));BLITZ.forEach(x=>add(x[1]))}return ctWords.has(w)}
+function typoOk(given,ans,typed){const a=ans.toLowerCase(),t=typed.toLowerCase(),V='aeiouy';
+if(a===t||a.length<3||given.length+a.length<5||/[äöüß]/.test(t)!==/[äöüß]/.test(a)||realWord(given.toLowerCase()+t))return false;
+let i=0;while(i<a.length&&a[i]===t[i])i++;
+if(i>=a.length-1)return false; /* the last letter carries the ending */
+const near=(x,y)=>(KEYS[x]||'').includes(y),dbl=(w,k)=>w[k]===w[k-1]||w[k]===w[k+1];
+if(t.length===a.length){
+ if(t.slice(i+1)===a.slice(i+1))return near(a[i],t[i])&&!(V.includes(a[i])&&V.includes(t[i]))&&!'mn'.includes(a[i]+t[i])&&!dbl(a,i)&&!dbl(t,i);
+ const x=a[i],y=a[i+1];return t[i]===y&&t[i+1]===x&&t.slice(i+2)===a.slice(i+2)&&i+1<a.length-1&&!(V.includes(x)&&V.includes(y))&&x!=='h'&&y!=='h'}
+if(t.length===a.length+1&&t.slice(i+1)===a.slice(i)){const c=t[i];return !V.includes(c)&&c!=='h'&&!dbl(t,i)&&(near(c,a[i])||near(c,a[i-1]||''))}
+return false}
+</script>
+<style>
+#ovr{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30}
+body.ovr .gap.wrong,body.ovr .gap.over{cursor:pointer;outline:2px dashed #cd9a52;outline-offset:2px}
+body.ovr .gap input{pointer-events:none}
+body.ovr .gap .ntp{display:none!important}
+</style>
+<button type="button" class="g" id="ovr" hidden>Override</button>
+<script>
+/* Override (Blitz only): after submitting, mark any red gap as correct (click again to undo). Score, history and stats follow. */
+(()=>{const btn=document.getElementById('ovr'),Q='#bt .gap.wrong,#bt .gap.over';let on=false;
+const paint=()=>{const any=!!document.querySelector(Q);if(!any)on=false;if(btn.hidden===any)btn.hidden=!any;const t=on?'Done':'Override';if(btn.textContent!==t)btn.textContent=t;document.body.classList.toggle('ovr',on)};
+new MutationObserver(paint).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+btn.onclick=()=>{on=!on;paint()};
+const removed=new WeakMap();
+document.addEventListener('click',ev=>{if(!on)return;const e=ev.target.closest&&ev.target.closest(Q);if(!e)return;ev.preventDefault();ev.stopPropagation();
+const blitz=!!e.closest('#bt'),all=[...e.closest(blitz?'#bt':'#txt').querySelectorAll('.gap')],i=all.indexOf(e),tid=blitz?'blitz-'+B.cur.it.i:T.test.id;
+const at=[...D.attempts].reverse().find(a=>a.user===D.me&&a.testId===tid);if(!at)return;
+const toOk=e.classList.contains('wrong'),r=blitz?B.res[B.res.length-1]:null;
+if(toOk){removed.set(e,{a:at.mistakes.find(m=>m.gap===i),b:r&&r.mistakes.find(m=>m.gap===i)});at.mistakes=at.mistakes.filter(m=>m.gap!==i)}
+else{const k=removed.get(e)||{};if(k.a)at.mistakes.push(k.a);if(r&&k.b)r.mistakes.push(k.b)}
+e.classList.toggle('wrong',!toOk);e.classList.toggle('ok',toOk);e.classList.toggle('over',toOk);
+at.correct+=toOk?1:-1;at.ov=Date.now();
+if(at.per)at.per=[0,1,2,3,4].map(k=>all.slice(k*25,k*25+25).filter(x=>x.classList.contains('ok')).length);
+if(blitz){if(toOk)r.mistakes=r.mistakes.filter(m=>m.gap!==i);r.ok=at.correct;let n=0;for(let j=B.res.length-1;j>=0&&B.res[j].ok===B.res[j].total;j--)n++;B.streak=n;let run=0;B.max=0;B.res.forEach(x=>{run=x.ok===x.total?run+1:0;B.max=Math.max(B.max,run)})}
+else{const big=document.querySelector('#res .big'),b=document.querySelector('#res b');if(big)big.textContent=Math.round(at.correct/at.total*100)+'%';if(b)b.textContent=at.correct+'/'+at.total;if(typeof renderAtt==='function')renderAtt()}
+save();if(cloud){try{const p=cloud.set('attempts',at);if(p&&p.catch)p.catch(x=>console.warn(x))}catch(x){console.warn(x)}}},true);
+paint()})();
+</script>
+<style>
+/* phones */
+.gap input:disabled{pointer-events:none}
+@media(max-width:640px){
+header{gap:5px;padding:0 8px}header .logo{display:none}
+header button{white-space:nowrap;padding:6px 8px;font-size:13px;min-height:40px}
+main{padding:12px 10px 96px}.card{padding:14px}
+.bar{flex-wrap:wrap;gap:6px}.bar .clock{flex:1 0 100%}
+.bar button{flex:1 1 0;min-width:0;min-height:44px;padding:6px 4px;white-space:nowrap;font-size:13px}
+.bar #ntb{flex-grow:1.8;white-space:normal;line-height:1.2;font-size:12px}
+input,textarea,select,.gap input,.gap .ntc input{font-size:16px!important}
+.gap input{width:4.8em!important;min-height:32px}
+.ntc em{max-width:35vw}
+.gap .ntc button{width:40px;height:40px}
+#ovr{min-height:44px;left:10px}
+}
+</style>
+<script>
+/* phone keyboards must not autocorrect or capitalise answers */
+(()=>{const set=()=>document.querySelectorAll('.gap input:not([autocorrect])').forEach(i=>{i.setAttribute('autocorrect','off');i.setAttribute('autocapitalize','none');i.setAttribute('autocomplete','off');i.setAttribute('spellcheck','false');i.setAttribute('enterkeyhint','next')});
+new MutationObserver(set).observe(document.body,{subtree:true,childList:true});set()})();
+</script>
+<style>
+#kb{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;gap:8px;align-items:center;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)}
+#kb[hidden]{display:none}
+#kb button{min-height:44px;min-width:56px;font-size:16px}
+#kb b{min-width:3ch;text-align:center}
+#kb .main{flex:1}
+body.kb main{padding-bottom:140px}body.kb #ovr{bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+</style>
+<div id="kb" hidden><button type="button" class="g" data-k="prev" aria-label="Previous gap">‹</button><button type="button" class="g" data-k="next" aria-label="Next gap">›</button><b id="kbt"></b><button type="button" class="main" data-k="go">Check</button></div>
+<script>
+/* Blitz on touch screens: a bar that sits on top of the keyboard, and Space-to-advance that also works on Android */
+(()=>{if(!matchMedia('(pointer:coarse)').matches)return;
+const bar=document.getElementById('kb'),go=bar.querySelector('[data-k=go]'),vv=window.visualViewport;let last=0,seen=null;
+const ins=()=>[...document.querySelectorAll('#bt .gap input')];
+const place=()=>{bar.style.bottom=(vv?Math.max(0,innerHeight-vv.height-vv.offsetTop):0)+'px'};
+const show=el=>setTimeout(()=>{if(el.isConnected)el.scrollIntoView({block:'center'})},250);
+const move=d=>{const a=ins(),n=a[Math.min(a.length-1,Math.max(0,last+d))];if(n){n.focus();show(n)}};
+setInterval(()=>{const on=!!document.getElementById('bt')&&!!B&&!!B.cur;if(bar.hidden===on)bar.hidden=!on;document.body.classList.toggle('kb',on);if(!on)return;
+if(seen!==B.cur){seen=B.cur;last=0}const done=B.cur.done,t=done?'Next ▸':'Check';if(go.textContent!==t)go.textContent=t;
+bar.querySelectorAll('[data-k=prev],[data-k=next]').forEach(x=>x.disabled=done);const c=document.getElementById('bc'),k=document.getElementById('kbt');if(c&&k.textContent!==c.textContent)k.textContent=c.textContent;place()},150);
+if(vv){vv.addEventListener('resize',place);vv.addEventListener('scroll',place)}
+bar.addEventListener('pointerdown',e=>e.preventDefault()); /* keeps the keyboard open */
+bar.addEventListener('click',e=>{const k=e.target.dataset.k;if(!k||!B||!B.cur)return;if(k==='go'){B.cur.done?bGo():bSubmit()}else move(k==='next'?1:-1)});
+document.addEventListener('focusin',e=>{const i=ins().indexOf(e.target);if(i>=0){last=i;show(e.target)}});
+document.addEventListener('input',e=>{const a=ins(),i=a.indexOf(e.target);if(i<0||!/\s$/.test(e.target.value))return;e.target.value=e.target.value.trim();if(a[i+1])a[i+1].focus()});
+})();
+</script>
+
+
+
+
 
 
 </body></html>
