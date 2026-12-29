@@ -3495,10 +3495,11 @@ const b=$('#dexp');if(b)b.onclick=()=>{const l=document.createElement('a');l.hre
 </script>
 <style>
 #txt.nshow .gap.had:not(.ok):not(.wrong) input{border-bottom-color:rgba(205,133,82,.75)}
-.gap[data-n]:hover::before,.gap[data-n]:focus-within::before{content:attr(data-n);position:absolute;bottom:108%;left:0;z-index:6;background:var(--btn);color:var(--bi);font:400 13px/1.5 system-ui,sans-serif;padding:3px 10px;border-radius:6px;width:max-content;max-width:min(260px,80vw);white-space:normal}
+#txt.nshow .gap[data-n]:hover::before,#txt.nshow .gap[data-n]:focus-within::before{content:attr(data-n);position:absolute;bottom:108%;left:0;z-index:6;background:var(--btn);color:var(--bi);font:400 13px/1.5 system-ui,sans-serif;padding:3px 10px;border-radius:6px;width:max-content;max-width:min(260px,80vw);white-space:normal}
 .gap.wrong::after,.gap.wrong::before{display:none}
 .ntp{position:absolute;bottom:100%;left:0;padding-bottom:5px;z-index:8;display:none}
 .gap.wrong:hover .ntp,.gap.wrong:focus-within .ntp,.gap.open .ntp{display:block}
+#txt:not(.nshow) .gap:not(.fresh) .ntc em{display:none}
 #txt.editing .gap:not(.open) .ntp,#txt.editing .gap:not(.open)::before{display:none}
 .ntc{display:flex;align-items:center;gap:5px;font:400 13px/1.5 system-ui,sans-serif;white-space:nowrap}
 .ntb1,.gap .ntc button,.gap .ntc input{background:var(--btn);color:var(--bi);border:0;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
@@ -3526,7 +3527,7 @@ const ntCheck=check;check=function(){if(!T.started||T.checked)return;ntCheck();
 /* a gap answered correctly drops its comment (empty text with a newer timestamp, so the removal syncs too) */
 document.querySelectorAll('#txt .gap').forEach((e,i)=>{if(e.classList.contains('ok')&&ntGet(i)){const r={...ntAll()[ntKey(D.me,T.test.id,i)],t:'',ts:Date.now()};ntAll()[r.id]=r;save();ntPush(r)}});
 ntMarks();document.querySelectorAll('#txt .gap').forEach((e,i)=>{if(e.classList.contains('wrong'))ntPop(e,i)})};
-function ntClose(e){e.classList.remove('open');$('#txt').classList.remove('editing')}
+function ntClose(e){e.classList.add('fresh');e.classList.remove('open');$('#txt').classList.remove('editing')}
 function ntPop(e,i){const p=document.createElement('span');p.className='ntp';e.appendChild(p);e.tabIndex=0;
 const fit=()=>{p.style.marginLeft='0';const r=p.getBoundingClientRect(),over=r.right-(document.documentElement.clientWidth-8),under=8-r.left;p.style.marginLeft=(over>0?-over:under>0?under:0)+'px'};
 const view=()=>{const o=p.querySelector("input");if(o)o.onblur=null;const n=ntGet(i);p.innerHTML=`<span class="ntc"><span class="ntb1"><b>${esc(e.dataset.c)}</b>${n?`<em>${esc(n)}</em>`:''}</span><button type="button" aria-label="${n?'Edit comment':'Add comment'}" title="${n?'Edit comment':'Add comment'}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg></button></span>`;
