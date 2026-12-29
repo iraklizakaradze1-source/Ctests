@@ -3539,5 +3539,17 @@ f.oninput=()=>ntSet(i,f);f.onkeydown=ev=>{ev.stopPropagation();if(ev.key==='Ente
 f.onblur=ev=>{if(!p.contains(ev.relatedTarget)){ntSet(i,f,1);ntClose(e);view()}};p.querySelector('button').onclick=done};
 e.onmouseenter=e.onfocus=e.onclick=fit;view()}
 </script>
+<style>
+#bt .gap.near:not(.ok):not(.wrong) input{border-bottom:2px solid #4caf7a}
+#bt .gap.off:not(.ok):not(.wrong) input{border-bottom:2px solid #e06c6c}
+</style>
+<script>
+/* Blitz only: underline is green at the full missing length or one short of it, red at any other length */
+document.addEventListener('input',ev=>{const e=ev.target.closest&&ev.target.closest('#bt .gap');if(!e||!B||!B.cur)return;
+const i=[...document.querySelectorAll('#bt .gap')].indexOf(e),g=B.cur.tok.filter(x=>typeof x==='object')[i],n=ev.target.value.trim().length;
+const fit=n>0&&g.m.split('/').some(a=>{const L=a.trim().length;return n===L||n===L-1});
+e.classList.toggle('near',fit);e.classList.toggle('off',n>0&&!fit)});
+</script>
+
 
 </body></html>
