@@ -265,8 +265,8 @@ let lf={q:'',g:[],t:[],s:'all',o:'need'};
 const DWG='Articles',DWSUBS={'HIV':'HIV: Edi’s story','Afghan women':'Women in Afghanistan','Fake accounts':'Spotting fake accounts','Apples':'Fruit and health','Other':'Other articles'};
 const dwTopic=t=>DWSUBS[t.topic]?t.topic:'Other';
 const subOk=t=>grp(t)!==DWG||!lf.t.length||lf.t.includes(dwTopic(t));
-/* "Yesterday" = tests this user checked on the previous calendar day */
-const ydOk=id=>{if(!lf.y)return true;const d=new Date();d.setDate(d.getDate()-1);const y=d.toDateString();return D.attempts.some(a=>a.user===D.me&&a.testId===id&&new Date(a.ts).toDateString()===y)};
+/* "Worked on": lf.y is false, 't' (checked today) or 'y' (checked yesterday), by this device's calendar day */
+const ydOk=(id,w=lf.y)=>{if(!w)return true;const d=new Date();if(w==='y')d.setDate(d.getDate()-1);const day=d.toDateString();return D.attempts.some(a=>a.user===D.me&&a.testId===id&&new Date(a.ts).toDateString()===day)};
 const stOk=st=>lf.s==='all'||(lf.s==='new'?!st.n:lf.s==='mast'?!!st.gold:st.n>0&&!st.gold);
 const grp=t=>t.title.includes(' · ')?t.title.split(' · ')[0]:'Eigene';
 function tg(k,v){const i=lf[k].indexOf(v);i<0?lf[k].push(v):lf[k].splice(i,1);if(!lf.g.includes(DWG))lf.t=[];LR()}
@@ -285,7 +285,7 @@ sub.innerHTML=sub.hidden?'':'<div class="flab">Article topics</div><div class="f
 if(focus){const b=[...document.querySelectorAll('.fc')].find(e=>e.dataset.f===focus);if(b)b.focus()}
 const r=pool.filter(x=>inG(x)&&subOk(x.t));
 const S={need:(a,c)=>c.st.need-a.st.need,hi:(a,c)=>(c.st.n?c.b:-1)-(a.st.n?a.b:-1)};if(S[lf.o])r.sort(S[lf.o]);
-$('#yd').innerHTML=chip(!lf.y,"setF('y',false)",'Any time','')+chip(!!lf.y,"setF('y',true)",'Yesterday',found.filter(x=>{const k=lf.y;lf.y=true;const r=ydOk(x.t.id);lf.y=k;return r}).length);
+$('#yd').innerHTML=chip(!lf.y,"setF('y',false)",'Any time','')+[['t','Done today'],['y','Yesterday']].map(([w,l])=>chip(lf.y===w,`setF('y','${w}')`,l,found.filter(x=>ydOk(x.t.id,w)).length)).join('');
 const dirty=q||lf.g.length||lf.s!=='all'||lf.y,na=(lf.s!=='all'?1:0)+(lf.y?1:0)+lf.g.length+lf.t.length;
 $('#so').innerHTML=[['need','Needs practice'],['def','Original order'],['hi','Latest score']].map(([v,n])=>chip(lf.o===v,`lf.o='${v}';LR()`,n,'')).join('');
 if(focus&&focus.startsWith('lf.o'))[...document.querySelectorAll('.fc')].find(e=>e.dataset.f===focus).focus();
