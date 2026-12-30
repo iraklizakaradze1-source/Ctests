@@ -3513,7 +3513,8 @@ const ntAll=()=>D.notes||(D.notes={});
 const ntKey=(u,t,i)=>u+'__'+t+'__'+i;
 const ntGaps=()=>T.tok.filter(x=>typeof x==='object');
 function ntGet(i){const r=ntAll()[ntKey(D.me,T.test.id,i)],g=ntGaps()[i];return r&&g&&(g.g+g.m.split('/')[0].trim()).startsWith(r.given)?r.t:''}
-function ntHad(){const g=ntGaps(),h=new Set();D.attempts.filter(a=>a.user===D.me&&a.testId===T.test.id).forEach(a=>(a.mistakes||[]).forEach(m=>{const x=g[m.gap];if(x&&(m.correct||'').split(' / ')[0]===x.g+x.m.split('/')[0].trim())h.add(m.gap)}));return h}
+function ntHad(){const g=ntGaps(),h=new Set();/* only the latest checked try counts: a gap answered right there loses its orange line */
+D.attempts.filter(a=>a.user===D.me&&a.testId===T.test.id).sort((x,y)=>new Date(y.ts)-new Date(x.ts)).slice(0,1).forEach(a=>(a.mistakes||[]).forEach(m=>{const x=g[m.gap];if(x&&(m.correct||'').split(' / ')[0]===x.g+x.m.split('/')[0].trim())h.add(m.gap)}));return h}
 function ntPush(r){if(cloud){try{const p=cloud.set('notes',r);if(p&&p.catch)p.catch(e=>console.warn(e))}catch(e){console.warn(e)}}}
 function ntSet(i,el,send){const r={id:ntKey(D.me,T.test.id,i),user:D.me,testId:T.test.id,gap:i,given:ntGaps()[i].g,t:el.value.trim(),ts:Date.now()};
 ntAll()[r.id]=r;save();if(send)ntPush(r);ntMarks()}
