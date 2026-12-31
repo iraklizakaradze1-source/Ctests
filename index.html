@@ -270,29 +270,30 @@ const ydOk=(id,w=lf.y)=>{if(!w)return true;const d=new Date();if(w==='y')d.setDa
 const stOk=st=>lf.s==='all'||(lf.s==='new'?!st.n:lf.s==='mast'?!!st.gold:st.n>0&&!st.gold);
 const grp=t=>t.title.includes(' · ')?t.title.split(' · ')[0]:'Eigene';
 function tg(k,v){const i=lf[k].indexOf(v);i<0?lf[k].push(v):lf[k].splice(i,1);if(!lf.g.includes(DWG))lf.t=[];LR()}
-function setF(k,v){if(k==='all'){lf.q='';lf.g=[];lf.t=[];lf.s='all';lf.y=false;lf.o='need';$('#q').value=''}else{lf[k]=v;if(k==='g'||k==='t')lf.t=[];if(k==='g')lf.g=[]}LR()}
+function setF(k,v){if(k==='all'){lf.q='';lf.g=[];lf.t=[];lf.s='all';lf.y=false;lf.m=0;lf.o='need';$('#q').value=''}else{lf[k]=v;if(k==='g'||k==='t')lf.t=[];if(k==='g')lf.g=[]}LR()}
 function LR(){
 const all=ctests().map(t=>({t,g:grp(t),b:latest(D.me,t.id),st:tstat(D.me,t.id),n:parse(t).filter(x=>typeof x==='object').length})),q=lf.q.trim().toLowerCase();
 const hit=x=>{if(!q)return true;const hay=(x.t.title+' '+x.t.source+' '+x.t.text.replace(/[{}|]/g,'')).toLowerCase();return q.split(/\s+/).every(w=>hay.includes(w))};
 const inG=x=>!lf.g.length||lf.g.includes(x.g),found=all.filter(hit);
 const chip=(on,act,label,count)=>`<button class="fc${on?' on':''}" aria-pressed="${on}" data-f="${esc(act)}" onclick="${act}">${label}<span>${count}</span></button>`;
 const focus=document.activeElement&&document.activeElement.dataset.f;
-const pool=found.filter(x=>stOk(x.st)&&ydOk(x.t.id)),groups=[...new Set(all.map(x=>x.g))];
+const pool=found.filter(x=>stOk(x.st)&&ydOk(x.t.id)&&(!lf.m||x.st.rank===lf.m)),groups=[...new Set(all.map(x=>x.g))];
 $('#gf').innerHTML=chip(!lf.g.length,"setF('g')",'All sources',pool.length)+groups.map((g,i)=>chip(lf.g.includes(g),`tg('g',[...new Set(ctests().map(grp))][${i}])`,esc(g),pool.filter(x=>x.g===g).length)).join('');
 const dw=pool.filter(x=>x.g===DWG),sub=$('#sub');
 sub.hidden=!lf.g.includes(DWG);
 sub.innerHTML=sub.hidden?'':'<div class="flab">Article topics</div><div class="frow">'+chip(!lf.t.length,"setF('t')",'All topics',dw.length)+Object.entries(DWSUBS).filter(([k])=>all.some(x=>x.g===DWG&&dwTopic(x.t)===k)).map(([k,l])=>chip(lf.t.includes(k),`tg('t','${k}')`,l,dw.filter(x=>dwTopic(x.t)===k).length)).join('')+'</div>';
 if(focus){const b=[...document.querySelectorAll('.fc')].find(e=>e.dataset.f===focus);if(b)b.focus()}
 const r=pool.filter(x=>inG(x)&&subOk(x.t));
-const S={need:(a,c)=>c.st.need-a.st.need,hi:(a,c)=>(c.st.n?c.b:-1)-(a.st.n?a.b:-1)};if(S[lf.o])r.sort(S[lf.o]);
+const S={need:(a,c)=>c.st.need-a.st.need,hi:(a,c)=>!a.st.n-!c.st.n||(c.st.rank>1?c.st.rank:0)-(a.st.rank>1?a.st.rank:0)||c.b-a.b,lo:(a,c)=>!a.st.n-!c.st.n||(a.st.rank>1?a.st.rank:0)-(c.st.rank>1?c.st.rank:0)||a.b-c.b};if(S[lf.o])r.sort(S[lf.o]);
 $('#yd').innerHTML=chip(!lf.y,"setF('y',false)",'Any time','')+[['t','Done today'],['y','Yesterday']].map(([w,l])=>chip(lf.y===w,`setF('y','${w}')`,l,found.filter(x=>ydOk(x.t.id,w)).length)).join('');
-const dirty=q||lf.g.length||lf.s!=='all'||lf.y,na=(lf.s!=='all'?1:0)+(lf.y?1:0)+lf.g.length+lf.t.length;
-$('#so').innerHTML=[['need','Needs practice'],['def','Original order'],['hi','Latest score']].map(([v,n])=>chip(lf.o===v,`lf.o='${v}';LR()`,n,'')).join('');
+$('#mk').innerHTML=chip(!lf.m,"setF('m',0)",'Any','')+[[2,'Absolute Mastery'],[3,'Legendary']].map(([v,l])=>chip(lf.m===v,`setF('m',${v})`,l,found.filter(x=>x.st.rank===v).length)).join('');
+const dirty=lf.m||q||lf.g.length||lf.s!=='all'||lf.y,na=(lf.m?1:0)+(lf.s!=='all'?1:0)+(lf.y?1:0)+lf.g.length+lf.t.length;
+$('#so').innerHTML=[['need','Needs practice'],['def','Original order'],['hi','Highest score'],['lo','Lowest score']].map(([v,n])=>chip(lf.o===v,`lf.o='${v}';LR()`,n,'')).join('');
 if(focus&&focus.startsWith('lf.o'))[...document.querySelectorAll('.fc')].find(e=>e.dataset.f===focus).focus();
 $('#fbtn').textContent=na?`Filters (${na})`:'Filters';
 $('#fshow').textContent=`Show ${r.length} text${r.length===1?'':'s'}`;
 $('#of').innerHTML=dirty?`<span class="mut" aria-live="polite">${r.length} of ${all.length} texts</span><button class="g" onclick="setF('all')">Clear</button>`:'';
-const row=({t,b,n,st})=>`<div class="row" onclick="openTest('${t.id}')"><div><div class="rt">${esc(t.title)}</div><div class="mut">${esc(t.source)}</div></div><div class="rr"><span class="chip${st.gold?' gold':''}" style="--c:var(${st.c})" title="${st.n?st.n+' attempt'+(st.n>1?'s':''):'Not tried yet'}">${st.gold?'★ ':''}${st.label}</span><span class="mut">${n} gaps</span><b>${st.n?'last '+Math.round(b*100)+'%':'–'}</b></div></div>`;
+const row=({t,b,n,st})=>`<div class="row" onclick="openTest('${t.id}')"><div><div class="rt">${esc(t.title)}</div><div class="mut">${esc(t.source)}</div></div><div class="rr"><span class="chip${st.gold?' gold':''}${st.rank>1?' r'+st.rank:''}" style="--c:var(${st.c})" title="${st.n?st.n+' attempt'+(st.n>1?'s':''):'Not tried yet'}">${st.gold?'★ ':''}${st.label}</span><span class="mut">${n} gaps</span><b>${st.n?'last '+Math.round(b*100)+'%':'–'}</b></div></div>`;
 const onlyDW=lf.g.length===1&&lf.g[0]===DWG;
 $('#lr').innerHTML=!r.length?'<div class="mut" style="padding:18px">No texts match. Clear a filter to see more.</div>':!onlyDW?r.map(row).join(''):Object.entries(DWSUBS).map(([k,l])=>{const x=r.filter(y=>dwTopic(y.t)===k);return x.length?`<h3 class="fhead">${l}</h3><div>${x.map(row).join('')}</div>`:''}).join('')}
 const R={
@@ -300,7 +301,7 @@ users(){app.innerHTML=`<div style="text-align:center;margin-top:40px"><h1>Wer ü
 subject(){const nm=esc(D.me[0].toUpperCase()+D.me.slice(1));app.innerHTML=`<div style="text-align:center;margin-top:40px"><h1>Hallo, ${nm}.</h1><p class="mut">What do you want to practice?</p></div><div class="users"><div class="ucard" onclick="D.subj='de';save();go('home')"><div style="font-size:52px;line-height:1;margin-bottom:12px">🇩🇪</div><h3>Deutsch</h3><p class="mut" style="margin:4px 0 0">C-Tests, Blitz, Plurals</p></div><div class="ucard" onclick="D.subj='math';save();go('home')"><div style="font-size:52px;line-height:1;margin-bottom:12px">∑</div><h3>Mathe</h3><p class="mut" style="margin:4px 0 0">Math practice tests</p></div></div>`},
 home(){if(D.subj!=='de'&&D.subj!=='math')return go('subject');const de=D.subj==='de',nm=esc(D.me[0].toUpperCase()+D.me.slice(1)),sw=`<button class="g" style="float:right;margin-top:6px" onclick="go('subject')">Switch subject</button>`;
 app.innerHTML=sw+`<h1>Hallo, ${nm}.</h1>`+(de?`<div class="lab" style="padding-left:0">🇩🇪 Deutsch</div><div class="grid" style="margin-bottom:24px"><div class="card tile" onclick="go('list')"><h2>C-Tests</h2><p class="mut">${ctests().length} test${ctests().length>1?'s':''} available</p></div><div class="card tile" onclick="go('blitz')"><h2>⚡ Blitz</h2><p class="mut">Endless quick rounds, timed</p></div><div class="card tile" onclick="go('plural')"><h2>🧩 Plurals</h2><p class="mut">Singular → plural, common nouns</p></div><div class="card tile" onclick="go('fc')"><h2>🃏 Flashcards</h2><p class="mut">English → German, Der kleine Prinz</p></div><div class="card tile" onclick="go('tips')"><h2>💡 Hints &amp; Tricks</h2><p class="mut">Which word fits these letters</p></div><div class="card tile" onclick="go('diag')"><h2>🩺 Diagnostics</h2><p class="mut">One timed test per day</p></div>`:`<div class="lab" style="padding-left:0">∑ Mathe</div><div class="grid"><div class="card tile" onclick="go('math')"><h2>Math tests</h2><p class="mut">${MATH.length} test${MATH.length>1?'s':''} available</p></div><div class="card tile" onclick="go('mtrack')"><h2>Targeted practice</h2><p class="mut">Pick topics, drill your weak spots</p></div><div class="card tile" onclick="go('mroad')"><h2>Lernplan</h2><p class="mut">20-day study plan</p></div></div>`)},
-list(){app.innerHTML=`<h1>C-Tests</h1><div class="ftop"><input class="t" id="q" type="search" aria-label="Search" placeholder="Search title, source or text…" value="${esc(lf.q)}" oninput="lf.q=this.value;LR()" autocomplete="off"><button class="g" id="fbtn" aria-haspopup="dialog" onclick="document.getElementById('fdlg').showModal()">Filters</button></div><dialog id="fdlg" aria-label="Filters" onclick="if(event.target===this)this.close()"><div class="fin"><div class="flab">Source</div><div class="frow" id="gf" role="group" aria-label="Source"></div><div id="sub" hidden></div><div class="flab">Worked on</div><div class="frow" id="yd" role="group" aria-label="Worked on"></div><div class="flab">Sort by</div><div class="frow" id="so" role="group" aria-label="Sort by"></div><div class="ffoot"><button class="g" onclick="setF('all')">Reset</button><button id="fshow" onclick="document.getElementById('fdlg').close()"></button></div></div></dialog><div id="of"></div><div class="card" id="lr" style="padding:8px"></div>`;LR()},
+list(){app.innerHTML=`<h1>C-Tests</h1><div class="ftop"><input class="t" id="q" type="search" aria-label="Search" placeholder="Search title, source or text…" value="${esc(lf.q)}" oninput="lf.q=this.value;LR()" autocomplete="off"><button class="g" id="fbtn" aria-haspopup="dialog" onclick="document.getElementById('fdlg').showModal()">Filters</button></div><dialog id="fdlg" aria-label="Filters" onclick="if(event.target===this)this.close()"><div class="fin"><div class="flab">Source</div><div class="frow" id="gf" role="group" aria-label="Source"></div><div id="sub" hidden></div><div class="flab">Worked on</div><div class="frow" id="yd" role="group" aria-label="Worked on"></div><div class="flab">Mark</div><div class="frow" id="mk" role="group" aria-label="Mark"></div><div class="flab">Sort by</div><div class="frow" id="so" role="group" aria-label="Sort by"></div><div class="ffoot"><button class="g" onclick="setF('all')">Reset</button><button id="fshow" onclick="document.getElementById('fdlg').close()"></button></div></div></dialog><div id="of"></div><div class="card" id="lr" style="padding:8px"></div>`;LR()},
 test(){const t=T.test;app.innerHTML=`<div class="bar"><div class="clock" id="clk">${t.cat==='diag'?'25:00':'0:00'}</div><div class="btns"><button id="st" onclick="start()">Start</button><button id="ck" onclick="check()" disabled>Check</button><button class="g" onclick="openTest('${t.id}')">Retry</button><button class="g" id="nxt" onclick="nextTest()">Next ▸</button></div></div><div class="card"><div class="src">Source: ${esc(t.source)}</div><h2>${esc(t.title)}</h2>${T.why?`<p class="mut" style="margin:0 0 8px">${T.why}</p>`:''}<div class="wrap"><div class="txt blur" id="txt">${T.tok.map(x=>typeof x==='string'?esc(x):`<span class="gap" data-c="${esc(gAns(x))}">${esc(x.g)}<input disabled autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></span>`).join('')}</div><div class="ov" id="ov">Press Start to show the text</div></div><div id="edbtn" style="margin-top:14px"><button class="g" id="edb" onclick="edStart()">✎ Edit gaps</button></div><div id="edit" style="display:none"><p class="mut" style="margin:0 0 6px">Tap a word to make it a gap. Tap a gap to change its answers or remove it.</p><div class="edtxt" id="edtxt"></div><div id="ep" style="display:none"></div></div><div id="res"></div></div><div class="card" id="att"></div>`;
 document.querySelectorAll('.gap input').forEach((el,i,all)=>{el.onkeydown=e=>{if(e.key==='Backspace'&&!el.value&&all[i-1]){e.preventDefault();all[i-1].focus()}else if((e.key===' '||e.key==='Enter'||e.key==='ArrowRight')&&all[i+1]){e.preventDefault();all[i+1].focus()}else if(e.key==='ArrowLeft'&&all[i-1]&&el.selectionStart===0)all[i-1].focus()}})},
 add(){app.innerHTML=`<h1>Add a C-test</h1><div class="card"><p class="mut">Mark each gap as <code>{given|missing}</code>, e.g. <code>Viele {Stud|enten} glauben</code>.</p><input class="t" id="nt" placeholder="Title (e.g. C-Test 23)"><input class="t" id="ns" placeholder="Source (book / website / page)"><textarea id="nx" rows="8" placeholder="Full text with {given|missing} gaps"></textarea><button onclick="addTest()">Save test</button></div>`},
@@ -315,11 +316,12 @@ function tstat(u,id){const A=D.attempts.filter(a=>a.user===u&&a.testId===id).sor
 if(!n)return{n:0,acc:null,need:.5,last:0,label:'New',c:'--mut'};
 let w=0,sm=0;A.forEach((a,i)=>{w+=i+1;sm+=(i+1)*a.correct/a.total});const acc=sm/w,last=A[n-1].ts,days=(Date.now()-last)/864e5,need=(1-acc)+Math.min(.15,days*.01);
 const top=Math.max(...A.map(a=>a.correct/a.total)),lab=top>=1?['Mastered','--ok']:top>=.7?['Good','--acc']:top>=.5?['Shaky','--amb']:['Hard','--bad'];
-return{n,acc,need,last,label:lab[0],c:lab[1],gold:top>=1}}
+const rank=Math.min(3,A.filter(a=>a.total>0&&a.correct>=a.total).length);
+return{n,acc,need,last,rank,label:rank===3?'Legendary':rank===2?'Absolute Mastery':lab[0],c:lab[1],gold:top>=1}}
 function sdt(e){e.stopPropagation();$('#sm').classList.toggle('open')}
 document.addEventListener('click',e=>{if(!e.target.closest('.sdd')){const m=document.getElementById('sm');if(m)m.classList.remove('open')}});
 function nextTest(){if(!T)return;const cur=T.test;if(cur.cat==='diag')return go('diag');const isT=cur.cat==='task',base=tests().filter(x=>x.id!==cur.id&&(x.cat==='task')===isT);let pool=base;
-if(!isT){const q=lf.q.trim().toLowerCase();if(lf.g.length)pool=pool.filter(x=>lf.g.includes(grp(x))&&subOk(x));if(lf.s!=='all')pool=pool.filter(x=>stOk(tstat(D.me,x.id)));if(lf.y)pool=pool.filter(x=>ydOk(x.id));if(q)pool=pool.filter(x=>q.split(/\s+/).every(w=>(x.title+' '+x.source+' '+x.text.replace(/[{}|]/g,'')).toLowerCase().includes(w)))}
+if(!isT){const q=lf.q.trim().toLowerCase();if(lf.g.length)pool=pool.filter(x=>lf.g.includes(grp(x))&&subOk(x));if(lf.s!=='all')pool=pool.filter(x=>stOk(tstat(D.me,x.id)));if(lf.y)pool=pool.filter(x=>ydOk(x.id));if(lf.m)pool=pool.filter(x=>tstat(D.me,x.id).rank===lf.m);if(q)pool=pool.filter(x=>q.split(/\s+/).every(w=>(x.title+' '+x.source+' '+x.text.replace(/[{}|]/g,'')).toLowerCase().includes(w)))}
 if(!pool.length)pool=base;if(!pool.length){go(isT?'home':'list');return}
 const r=pool.map(t=>({t,s:tstat(D.me,t.id)})).sort((a,b)=>b.s.need-a.s.need),top=r.filter(x=>x.s.need>=r[0].s.need-.05),p=top[Math.floor(Math.random()*top.length)];
 openTest(p.t.id,p.s)}
@@ -327,7 +329,7 @@ function attHtml(t){const A=D.attempts.filter(a=>a.user===D.me&&a.testId===t.id)
 if(!A.length)return'<h3>Your attempts</h3><p class="mut" style="margin:6px 0 0">No attempts on this text yet.</p>';
 const pc=a=>Math.round(a.correct/a.total*100),n=A.length,bs=Math.max(...A.map(pc))+'%',at=Math.round(A.reduce((x,a)=>x+a.secs,0)/n);
 const bl=(v,l)=>`<div><b>${v}</b><span class="mut">${l}</span></div>`;
-let h=`<h3>Your attempts</h3><div class="ast">${bl(n,'tries')}${bl(n>1?pc(A[0])+'% → '+pc(A[n-1])+'%':pc(A[0])+'%',n>1?'first → latest':'first try')}${bl(bs,'best accuracy')}${bl(fmt(at),'avg time')}<div><span class="chip${st.gold?' gold':''}" style="--c:var(${st.c})">${st.gold?'★ ':''}${st.label}</span></div></div>`;
+let h=`<h3>Your attempts</h3><div class="ast">${bl(n,'tries')}${bl(n>1?pc(A[0])+'% → '+pc(A[n-1])+'%':pc(A[0])+'%',n>1?'first → latest':'first try')}${bl(bs,'best accuracy')}${bl(fmt(at),'avg time')}<div><span class="chip${st.gold?' gold':''}${st.rank>1?' r'+st.rank:''}" style="--c:var(${st.c})">${st.gold?'★ ':''}${st.label}</span></div></div>`;
 h+=`<table><tr><th>#</th><th>When</th><th>Result</th><th>Accuracy</th><th>Time</th></tr>${A.map((a,i)=>`<tr><td>${i+1}</td><td>${new Date(a.ts).toLocaleDateString()} ${new Date(a.ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</td><td>${a.correct}/${a.total}</td><td>${pc(a)}%</td><td>${fmt(a.secs)}</td></tr>`).reverse().join('')}</table>`;
 const g={};A.forEach(a=>a.mistakes.forEach(m=>{(g[m.gap]=g[m.gap]||{m,l:[]}).l.push(m)}));const ks=Object.keys(g).sort((x,y)=>g[y].l.length-g[x].l.length);
 if(ks.length){h+=T&&T.checked&&T.test.id===t.id?`<div class="lab" style="padding-left:0;margin-top:14px">Most-missed gaps</div><table><tr><th>Gap</th><th>Answer</th><th>Your mistakes</th><th>Wrong</th></tr>${ks.slice(0,8).map(k=>{const{m,l}=g[k];return`<tr><td>#${+k+1}</td><td><b>${esc(m.correct)}</b></td><td>${l.map(x=>`<span class="tag">${esc(x.given+(x.typed||'…'))}</span>`).join('')}</td><td>${l.length}/${n}</td></tr>`}).join('')}</table>`:'<p class="mut" style="margin:12px 0 0">Your most-missed gaps appear here after you check this run.</p>'}
@@ -1358,10 +1360,11 @@ Am Ende des Tages waren alle zufrieden.`.split('\n').map(s=>['v',s]));
 const EASY=new Set('der die das den dem des ein eine einen einem einer eines ich du er sie es wir mir mich dir dich uns sich mein meine meinen meinem meiner ihr ihre ihren ihrem ihrer sein seine seinen seinem seiner in im am an auf aus bei mit nach von vom zu zum zur für vor über unter um durch gegen ohne als nicht ist sind hat habe haben bin war'.split(' '));
 const OPEN=new Set('sehr gern schon oft heute morgen jetzt bitte lieber wieder noch auch nur fast kaum viel gut zwei drei'.split(' '));
 function easyGaps(text,pref){const parts=text.split(/(\s+)/),c=[];let n=0;
-parts.forEach((tok,i)=>{const m=/^([^\p{L}\p{N}]*)(\p{L}+)([^\p{L}\p{N}]*)$/u.exec(tok);if(/^\s*$/.test(tok))return;const pos=n++;if(!pos||!m||m[2].length<2||CSKIP.has(m[2]))return;
+parts.forEach((tok,i)=>{const m=/^([^\p{L}\p{N}]*)(\p{L}+)([^\p{L}\p{N}]*)$/u.exec(tok);if(/^\s*$/.test(tok))return;const pos=n++;/* one sentence = little context: only words of 4+ letters, so at least 2 letters show */
+if(!pos||!m||(m[2].length<4&&!pref.includes(m[2].toLowerCase()))||CSKIP.has(m[2]))return;
 const w=m[2],l=w.toLowerCase(),noun=w[0]!==l[0],adj=!noun&&!EASY.has(l)&&/(e|en|er|es|em)$/.test(w)&&/^\p{Lu}/u.test(parts[i+2]||'');
 let sc=pref.includes(l)?9:adj||OPEN.has(l)?0:EASY.has(l)?2:w.length>=4?3:1;c.push({i,pos,m,sc:sc+pos/100})});
-const max=n>=7?2:1,pick=[];c.sort((a,b)=>b.sc-a.sc).forEach(x=>{if(pick.length<max&&pick.every(y=>Math.abs(x.pos-y.pos)>2))pick.push(x)});
+const max=n>=12?2:1,pick=[];c.sort((a,b)=>b.sc-a.sc).forEach(x=>{if(pick.length<max&&pick.every(y=>Math.abs(x.pos-y.pos)>2))pick.push(x)});
 pick.forEach(({i,m})=>{const w=m[2],last=CPD[w]||w,k=w.length-last.length+Math.floor(last.length/2);parts[i]=m[1]+'{'+w.slice(0,k)+'|'+w.slice(k)+'}'+m[3]});return parts.join('')}
 function cgap(src,pref=[]){const full=src.replace(/\{([^|{}]*)\|([^{}]*)\}/g,(_,a,m)=>a+m.split('/')[0]).replace(/z\. ?B\./g,'z.B\u2024');
 const cut=/[.!?:][“”"«]?\s+(?=[A-ZÄÖÜ„“"»])/.exec(full),out=s=>s.replace(/\u2024/g,'.');if(!cut)return out(easyGaps(full,pref));
@@ -1418,7 +1421,7 @@ const d=(Date.now()-last.ts)/864e5,iv=[.25,1,3,7,14][Math.min(streak,4)],due=Mat
 let s=.15+1.6*e+.5*due*(.4+e)+.9*wk;if(streak>=3&&e<.1)s*=.3;
 const why=streak===0&&last.correct<last.total?'you missed this last time':e>=.3?'you often miss this one':wr>=.4?'weak spot: '+wl:due>=1?'due for review':'refresher';
 return{s,why}}
-function bPick(){const st=bStats(D.me),rec=new Set(B.recent),pool=[...BLITZ.map((x,i)=>({i,k:x[0],t:x[1]})),...pItems()].filter(it=>!rec.has(it.i)&&gapsOf(it.t).length);
+function bPick(){const st=bStats(D.me),rec=new Set(B.recent),pool=[...BLITZ.map((x,i)=>({i,k:x[0],t:x[1]})),...pItems()].filter(it=>!rec.has(it.i)&&gapsOf(it.t).length&&bShort(it.t));
 const sc=pool.map(it=>{const r=bScore(it,st);return{it,w:r.s*r.s+.02,why:r.why}}),tot=sc.reduce((a,x)=>a+x.w,0);let r=Math.random()*tot,pick=sc[sc.length-1];for(const x of sc){r-=x.w;if(r<=0){pick=x;break}}
 B.recent.push(pick.it.i);if(B.recent.length>25)B.recent.shift();pick.it.why=pick.why;return pick.it}
 function bWeak(){const st=bStats(D.me);if(!Object.keys(st.items).length)return'';
@@ -1427,8 +1430,11 @@ const its=Object.entries(st.items).map(([id,h])=>[id,h.reduce((a,x)=>a+x.total-x
 if(!cats.length&&!its.length)return'';
 return`<div class="card"><div class="lab" style="padding-left:0">Your weak spots in Blitz</div>${cats.map(c=>`<div class="tw"><b style="min-width:3.5em;font:600 16px system-ui,sans-serif">${Math.round(st.ms[c]/st.ex[c]*100)}%</b><span style="color:var(--ink)">${esc(bLabel(c))} <span class="mut">· ${st.ms[c]} of ${st.ex[c]} missed</span></span></div>`).join('')}${its.length?`<div class="lab" style="padding-left:0;margin-top:10px">Most missed sentences</div>`+its.map(([id,n])=>{const it=bItemOf(id);return it?`<div class="mut" style="margin:4px 0">${n}× · ${esc(bPlain(it.t).slice(0,90))}</div>`:''}).join(''):''}</div>`}
 R.blitz=function(){bz();B=null;app.innerHTML=`<h1>⚡ Blitz</h1><div class="card"><p class="mut" style="margin-top:0">Endless quick items – it only stops when you press <b>End Blitz</b>, then you see your score. One-sentence items have only 1–2 gaps. In longer items the first sentence is intact, then the second half of every second word is missing (compounds: half of the last part). <b>Space / Enter</b> jumps to the next gap, Enter in the last gap submits. Timeout submits automatically.</p><button onclick="bStart()">Start</button><p class="mut" style="margin:10px 0 0;font-size:13px">Sentences are picked from your own mistakes: items you missed recently, and items due for review.</p></div>${bWeak()}${bInfo()}`};
+/* Blitz is short and fast: at most 8 gaps and 200 characters. Longer items stay in BLITZ (ids are positions) but are never picked. */
+/* a lone sentence with more than 2 gaps gives too little to go on */
+const bShort=t=>(t.match(/\{/g)||[]).length<=(/[.!?:]["“”]?\s+[{A-ZÄÖÜ„]/.test(t)?8:2)&&t.replace(/\{([^|{}]*)\|([^{}]*)\}/g,(_,a,m)=>a+m.split('/')[0]).length<=200;
 function bQueue(){const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const bl0=BLITZ.map((x,i)=>({i,k:x[0],t:x[1]}));return sh([...sh(pItems()).slice(0,4),...sh(bl0.filter(x=>x.k==='a')).slice(0,3),...sh(bl0.filter(x=>x.k==='v')).slice(0,3)])}
+const bl0=BLITZ.map((x,i)=>({i,k:x[0],t:x[1]})).filter(x=>bShort(x.t));return sh([...sh(pItems().filter(x=>bShort(x.t))).slice(0,4),...sh(bl0.filter(x=>x.k==='a')).slice(0,3),...sh(bl0.filter(x=>x.k==='v')).slice(0,3)])}
 function bStart(){bz();B={q:[],n:0,streak:0,max:0,res:[],iv:null,to:null,mode:'smart',recent:[]};bNext()}
 function bNext(){if(!B)return;if(B.n>=B.q.length){if(B.mode==='smart')B.q.push(bPick());else{const nq=bQueue(),last=B.q[B.q.length-1];if(nq.length>1&&nq[0].i===last.i)nq.push(nq.shift());B.q=B.q.concat(nq)}}
 const it=B.q[B.n],tok=parse({text:it.t}),g=tok.filter(x=>typeof x==='object').length;
@@ -3525,6 +3531,7 @@ const ntTest=R.test;R.test=function(){ntTest.apply(this,arguments);
 $('.wrap').insertAdjacentHTML('afterend','<div id="nts"></div>');
 $('#nxt').insertAdjacentHTML('beforebegin','<button class="g" id="ntb" onclick="ntToggle()">Unhide notes</button> ');ntMarks()};
 const ntCheck=check;check=function(){if(!T.started||T.checked)return;ntCheck();
+const rk=tstat(D.me,T.test.id),ch=document.querySelector('#res .chip.gold');if(ch&&rk.rank>1){ch.textContent='★ '+rk.label;ch.classList.add('r'+rk.rank)}
 /* a gap answered correctly drops its comment (empty text with a newer timestamp, so the removal syncs too) */
 document.querySelectorAll('#txt .gap').forEach((e,i)=>{if(e.classList.contains('ok')&&ntGet(i)){const r={...ntAll()[ntKey(D.me,T.test.id,i)],t:'',ts:Date.now()};ntAll()[r.id]=r;save();ntPush(r)}});
 ntMarks();document.querySelectorAll('#txt .gap').forEach((e,i)=>{if(e.classList.contains('wrong'))ntPop(e,i)})};
@@ -3648,6 +3655,10 @@ document.addEventListener('focusin',e=>{const i=ins().indexOf(e.target);if(i>=0)
 document.addEventListener('input',e=>{const a=ins(),i=a.indexOf(e.target);if(i<0||!/\s$/.test(e.target.value))return;e.target.value=e.target.value.trim();if(a[i+1])a[i+1].focus()});
 })();
 </script>
+<style>
+.chip.r2{background:#c8323c!important;border-color:#c8323c!important;color:#fff!important}
+.chip.r3{background:#2563eb!important;border-color:#2563eb!important;color:#fff!important}
+</style>
 
 
 
