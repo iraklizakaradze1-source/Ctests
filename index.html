@@ -293,7 +293,7 @@ if(focus&&focus.startsWith('lf.o'))[...document.querySelectorAll('.fc')].find(e=
 $('#fbtn').textContent=na?`Filters (${na})`:'Filters';
 $('#fshow').textContent=`Show ${r.length} text${r.length===1?'':'s'}`;
 $('#of').innerHTML=dirty?`<span class="mut" aria-live="polite">${r.length} of ${all.length} texts</span><button class="g" onclick="setF('all')">Clear</button>`:'';
-const row=({t,b,n,st})=>`<div class="row" onclick="openTest('${t.id}')"><div><div class="rt">${esc(t.title)}</div><div class="mut">${esc(t.source)}</div></div><div class="rr"><span class="chip${st.gold?' gold':''}${st.rank>1?' r'+st.rank:''}" style="--c:var(${st.c})" title="${st.n?st.n+' attempt'+(st.n>1?'s':''):'Not tried yet'}">${st.gold?'★ ':''}${st.label}</span><span class="mut">${n} gaps</span><b>${st.n?'last '+Math.round(b*100)+'%':'–'}</b></div></div>`;
+const row=({t,b,n,st})=>`<div class="row" onclick="openTest('${t.id}')"><div><div class="rt">${esc(t.title)}</div><div class="mut src">${esc(String(t.source||'').split(/\s[–—-]\s|,|\(|:/)[0].trim())}</div></div><div class="rr"><span class="chip${st.gold?' gold':''}${st.rank>1?' r'+st.rank:''}" style="--c:var(${st.c})" title="${st.n?st.n+' attempt'+(st.n>1?'s':''):'Not tried yet'}">${st.gold?'★ ':''}${st.label}</span><b>${st.n?'last '+Math.round(b*100)+'%':'–'}</b></div></div>`;
 const onlyDW=lf.g.length===1&&lf.g[0]===DWG;
 $('#lr').innerHTML=!r.length?'<div class="mut" style="padding:18px">No texts match. Clear a filter to see more.</div>':!onlyDW?r.map(row).join(''):Object.entries(DWSUBS).map(([k,l])=>{const x=r.filter(y=>dwTopic(y.t)===k);return x.length?`<h3 class="fhead">${l}</h3><div>${x.map(row).join('')}</div>`:''}).join('')}
 const R={
@@ -3710,6 +3710,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 if(!confirm('Restart this test? Your answers and time so far will be lost.')){e.preventDefault();e.stopPropagation()}},true);
 addEventListener('beforeunload',e=>{if(running()){e.preventDefault();e.returnValue=''}})})();
 </script>
+<style>.row .src{text-transform:uppercase;font-size:11px;letter-spacing:.08em;margin-top:2px}</style>
 
 
 
