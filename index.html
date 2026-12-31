@@ -3659,22 +3659,34 @@ document.addEventListener('input',e=>{const a=ins(),i=a.indexOf(e.target);if(i<0
 <style>
 #lvl{position:fixed;inset:0;z-index:60;pointer-events:none;display:grid;place-items:center;overflow:hidden;box-shadow:inset 0 0 120px 30px var(--g);animation:lvlfade 3.2s ease forwards}
 #lvl .t{padding:16px 40px;border-radius:999px;font:800 clamp(26px,8vw,48px)/1.2 system-ui,sans-serif;color:var(--fg);background:var(--bg);box-shadow:0 0 30px var(--g),0 0 80px var(--g);animation:lvlpop .7s cubic-bezier(.2,1.6,.4,1) both}
-#lvl .ring{position:absolute;width:160px;height:160px;border-radius:50%;border:4px solid var(--g);box-shadow:0 0 30px var(--g);opacity:0;animation:lvlring 1.6s ease-out 2}
-#lvl .ring+.ring{animation-delay:.4s}
-#lvl i{position:absolute;left:50%;top:50%;width:9px;height:9px;border-radius:50%;background:var(--g);box-shadow:0 0 12px var(--g);animation:lvlfly 1.7s ease-out both}
+#lvl .rays{position:absolute;width:150vmax;height:150vmax;opacity:.22;background:repeating-conic-gradient(var(--g) 0 6deg,transparent 6deg 20deg);-webkit-mask:radial-gradient(closest-side,#000 10%,transparent 75%);mask:radial-gradient(closest-side,#000 10%,transparent 75%);animation:lvlspin 9s linear infinite}
+#lvl i{position:absolute;top:-20px;width:7px;height:14px;border-radius:2px;background:var(--g);animation:lvlfall 2.6s linear both}
+#lvl i:nth-of-type(3n){background:#fff}#lvl i:nth-of-type(3n+1){filter:brightness(1.4)}
+#lvl .t{position:relative;z-index:1}
 @keyframes lvlfade{0%{opacity:0}8%,80%{opacity:1}100%{opacity:0}}
 @keyframes lvlpop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
-@keyframes lvlring{0%{transform:scale(.3);opacity:1}100%{transform:scale(6);opacity:0}}
-@keyframes lvlfly{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
-@media(prefers-reduced-motion:reduce){#lvl .t{animation:none}#lvl .ring,#lvl i{display:none}}
+@keyframes lvlspin{to{transform:rotate(360deg)}}
+@keyframes lvlfall{to{transform:translate(var(--x),105vh) rotate(var(--r))}}
+@media(prefers-reduced-motion:reduce){#lvl .t{animation:none}#lvl .rays,#lvl i{display:none}}
 </style>
 <script>
+/* celebration sound, generated in the browser. The first tap or key press unlocks audio, so a timer submit can play too. */
+let lvlAC;
+function lvlAudio(){try{const A=window.AudioContext||window.webkitAudioContext;if(!lvlAC&&A)lvlAC=new A();if(lvlAC&&lvlAC.state==='suspended')lvlAC.resume()}catch(e){}return lvlAC}
+addEventListener('pointerdown',lvlAudio,true);addEventListener('keydown',lvlAudio,true);
+function lvlSound(rank){const ac=lvlAudio();if(!ac)return;const now=ac.currentTime+.05;
+const tone=(f,at,len,vol,type)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0.0001,now+at);g.gain.exponentialRampToValueAtTime(vol,now+at+.02);g.gain.exponentialRampToValueAtTime(0.0001,now+at+len);o.connect(g);g.connect(ac.destination);o.start(now+at);o.stop(now+at+len+.05)};
+const N=[523.25,659.25,783.99,1046.5,1318.5].slice(0,rank+2);
+N.forEach((f,i)=>tone(f,i*.11,.5,.14,'triangle'));
+const end=N.length*.11;[N[0],N[N.length-2],N[N.length-1]].forEach(f=>tone(f,end,1.2,.08,'sine'));
+if(rank===3)[2093,2637,3136].forEach((f,i)=>tone(f,end+.15+i*.09,.6,.04,'sine'))}
 /* celebration when a check moves a C-test up to Mastered, Crimson or Sapphire */
 function lvlShow(rank){const C=[,['★ Mastered','#ffc933','#3b2700','linear-gradient(110deg,#e9b223,#ffe27a,#e9a81c)'],['★ Crimson','#ff1f4b','#fff','linear-gradient(110deg,#a80d2e,#dc143c,#a80d2e)'],['★ Sapphire','#38a0ff','#fff','linear-gradient(110deg,#0f2b80,#2559c9,#0f2b80)']][rank];
 const old=document.getElementById('lvl');if(old)old.remove();const d=document.createElement('div');d.id='lvl';d.setAttribute('role','status');
 d.style.cssText=`--g:${C[1]};--fg:${C[2]};--bg:${C[3]}`;
-let dots='';for(let i=0;i<36;i++){const a=i/36*Math.PI*2,r=28+Math.random()*32;dots+=`<i style="--x:${Math.cos(a)*r}vmax;--y:${Math.sin(a)*r}vmax;animation-delay:${Math.random()*.35}s"></i>`}
-d.innerHTML='<span class="ring"></span><span class="ring"></span>'+dots+`<span class="t">${C[0]}</span>`;document.body.appendChild(d);setTimeout(()=>d.remove(),3300)}
+let dots='';for(let i=0;i<60;i++)dots+=`<i style="left:${Math.random()*100}%;--x:${Math.random()*120-60}px;--r:${Math.random()*900-450}deg;animation-delay:${Math.random()*.9}s;animation-duration:${1.8+Math.random()*1.2}s"></i>`;
+lvlSound(rank);
+d.innerHTML='<span class="rays"></span>'+dots+`<span class="t">${C[0]}</span>`;document.body.appendChild(d);setTimeout(()=>d.remove(),3300)}
 (()=>{const inner=check;check=function(){if(!T||!T.started||T.checked)return inner.apply(this,arguments);const id=T.test.id,before=tstat(D.me,id).rank||0;inner.apply(this,arguments);const after=tstat(D.me,id).rank;if(after>before)lvlShow(after)}})();
 </script>
 <script>
