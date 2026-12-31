@@ -286,14 +286,14 @@ if(focus){const b=[...document.querySelectorAll('.fc')].find(e=>e.dataset.f===fo
 const r=pool.filter(x=>inG(x)&&subOk(x.t));
 const S={need:(a,c)=>c.st.need-a.st.need,hi:(a,c)=>!a.st.n-!c.st.n||(c.st.rank>1?c.st.rank:0)-(a.st.rank>1?a.st.rank:0)||c.b-a.b,lo:(a,c)=>!a.st.n-!c.st.n||(a.st.rank>1?a.st.rank:0)-(c.st.rank>1?c.st.rank:0)||a.b-c.b};if(S[lf.o])r.sort(S[lf.o]);
 $('#yd').innerHTML=chip(!lf.y,"setF('y',false)",'Any time','')+[['t','Done today'],['y','Yesterday']].map(([w,l])=>chip(lf.y===w,`setF('y','${w}')`,l,found.filter(x=>ydOk(x.t.id,w)).length)).join('');
-$('#mk').innerHTML=chip(!lf.m,"setF('m',0)",'Any','')+[[1,'Mastered'],[2,'Crimson'],[3,'Sapphire'],[4,'Cracked Legendary']].map(([v,l])=>chip(lf.m===v,`setF('m',${v})`,l,found.filter(x=>x.st.mk===v).length)).join('');
+$('#mk').innerHTML=chip(!lf.m,"setF('m',0)",'Any','')+[[1,'Mastered'],[2,'Crimson'],[3,'Sapphire'],[4,'Cracked Mastered']].map(([v,l])=>chip(lf.m===v,`setF('m',${v})`,l,found.filter(x=>x.st.mk===v).length)).join('');
 const dirty=lf.m||q||lf.g.length||lf.s!=='all'||lf.y,na=(lf.m?1:0)+(lf.s!=='all'?1:0)+(lf.y?1:0)+lf.g.length+lf.t.length;
 $('#so').innerHTML=[['need','Needs practice'],['def','Original order'],['hi','Highest score'],['lo','Lowest score']].map(([v,n])=>chip(lf.o===v,`lf.o='${v}';LR()`,n,'')).join('');
 if(focus&&focus.startsWith('lf.o'))[...document.querySelectorAll('.fc')].find(e=>e.dataset.f===focus).focus();
 $('#fbtn').textContent=na?`Filters (${na})`:'Filters';
 $('#fshow').textContent=`Show ${r.length} text${r.length===1?'':'s'}`;
 $('#of').innerHTML=dirty?`<span class="mut" aria-live="polite">${r.length} of ${all.length} texts</span><button class="g" onclick="setF('all')">Clear</button>`:'';
-const row=({t,b,n,st})=>`<div class="row" onclick="openTest('${t.id}')"><div><div class="rt">${esc(t.title)}</div><div class="mut src">${esc(String(t.source||'').split(/\s[–—-]\s|,|\(|:/)[0].trim())}</div></div><div class="rr"><span class="chip${st.gold||st.crk?' gold':''}${st.crk?' cr':''}${st.rank>1?' r'+st.rank:''}" style="--c:var(${st.c})" title="${st.n?st.n+' attempt'+(st.n>1?'s':''):'Not tried yet'}">${st.gold||st.crk?'★ ':''}${st.label}</span><b>${st.n?'last '+Math.round(b*100)+'%':'–'}</b></div></div>`;
+const row=({t,b,n,st})=>`<div class="row" onclick="openTest('${t.id}')"><div><div class="rt">${esc(t.title)}</div><div class="mut src">${esc(String(t.source||'').split(/\s[–—-]\s|,|\(|:/)[0].trim())}</div></div><div class="rr"><span class="chip${st.gold||st.crk?' gold':''}${st.crk?' cr':''}${st.rank>1?' r'+st.rank:''}" style="--c:var(${st.c})" title="${st.n?st.n+' attempt'+(st.n>1?'s':''):'Not tried yet'}">${st.crk?'<span>★ Mas</span><span>tered</span>':(st.gold?'★ ':'')+st.label}</span><b>${st.n?'last '+Math.round(b*100)+'%':'–'}</b></div></div>`;
 const onlyDW=lf.g.length===1&&lf.g[0]===DWG;
 $('#lr').innerHTML=!r.length?'<div class="mut" style="padding:18px">No texts match. Clear a filter to see more.</div>':!onlyDW?r.map(row).join(''):Object.entries(DWSUBS).map(([k,l])=>{const x=r.filter(y=>dwTopic(y.t)===k);return x.length?`<h3 class="fhead">${l}</h3><div>${x.map(row).join('')}</div>`:''}).join('')}
 const R={
@@ -319,7 +319,7 @@ let w=0,sm=0;A.forEach((a,i)=>{w+=i+1;sm+=(i+1)*a.correct/a.total});const acc=sm
 const rank=A.reduce((l,x)=>x.total>0&&x.correct>=x.total?Math.min(3,l+1):Math.max(0,l-1),0);
 const now=A[n-1].correct/A[n-1].total,lab=rank===3?['Sapphire','--ok']:rank===2?['Crimson','--ok']:rank===1?['Mastered','--ok']:now>=.7?['Good','--acc']:now>=.5?['Shaky','--amb']:['Hard','--bad'];
 const crk=!rank&&A.some(x=>x.total>0&&x.correct>=x.total),mk=crk?4:rank;
-return{n,acc,need,last,rank,crk,mk,label:crk?'Cracked Legendary':lab[0],c:lab[1],gold:rank>=1}}
+return{n,acc,need,last,rank,crk,mk,label:crk?'Mastered':lab[0],c:lab[1],gold:rank>=1}}
 function sdt(e){e.stopPropagation();$('#sm').classList.toggle('open')}
 document.addEventListener('click',e=>{if(!e.target.closest('.sdd')){const m=document.getElementById('sm');if(m)m.classList.remove('open')}});
 function nextTest(){if(!T)return;const cur=T.test;if(cur.cat==='diag')return go('diag');const isT=cur.cat==='task',base=tests().filter(x=>x.id!==cur.id&&(x.cat==='task')===isT);let pool=base;
@@ -3534,7 +3534,7 @@ $('.wrap').insertAdjacentHTML('afterend','<div id="nts"></div>');
 $('#nxt').insertAdjacentHTML('beforebegin','<button class="g" id="ntb" onclick="ntToggle()">Unhide notes</button> ');ntMarks()};
 const ntCheck=check;check=function(){if(!T.started||T.checked)return;ntCheck();
 const rk=tstat(D.me,T.test.id),ch=document.querySelector('#res .chip.gold');if(ch&&rk.rank>1){ch.textContent='★ '+rk.label;ch.classList.add('r'+rk.rank)}
-if(rk.crk){const c=document.querySelector('#res .chip');if(c){c.textContent='★ '+rk.label;c.classList.add('gold','cr')}}
+if(rk.crk){const c=document.querySelector('#res .chip');if(c){c.innerHTML='<span>★ Mas</span><span>tered</span>';c.classList.add('gold','cr')}}
 /* a gap answered correctly drops its comment (empty text with a newer timestamp, so the removal syncs too) */
 document.querySelectorAll('#txt .gap').forEach((e,i)=>{if(e.classList.contains('ok')&&ntGet(i)){const r={...ntAll()[ntKey(D.me,T.test.id,i)],t:'',ts:Date.now()};ntAll()[r.id]=r;save();ntPush(r)}});
 ntMarks();document.querySelectorAll('#txt .gap').forEach((e,i)=>{if(e.classList.contains('wrong'))ntPop(e,i)})};
@@ -3733,10 +3733,12 @@ addEventListener('beforeunload',e=>{if(running()){e.preventDefault();e.returnVal
 @media(prefers-reduced-motion:reduce){#lvl .mend .h,#lvl .seam{animation:none}}
 </style>
 <style>
-/* the Mastered emblem, broken: same gold, duller, with cracks across it and no glow */
-.chip.cr{position:relative;filter:saturate(.6) brightness(.88);animation:none!important;background-position:0 0;box-shadow:none!important}
-.chip.cr::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 118 26' preserveAspectRatio='none' fill='none' stroke='%232a1800' stroke-width='1.3'%3E%3Cpath d='M10 0l3 7-5 5 6 6-3 8M13 7l5-3M8 12l-8 2M108 0l-4 8 6 4-6 7 3 7M110 12l8-2M104 19l-5 1M44 0l3 4-2 2M76 26l-2-5 3-2'/%3E%3C/svg%3E") center/100% 100% no-repeat}
-.row .rr .chip.cr{font-size:9.5px}
+/* the Mastered emblem, snapped in two: a jagged gap down the middle, duller, no glow, no moving patch */
+.chip.cr{filter:saturate(.6) brightness(.9);animation:none!important;background-position:0 0;box-shadow:none!important;border:0!important;
+background:#d9a521!important;
+clip-path:polygon(0 0,50% 0,46% 30%,51% 52%,45% 74%,48% 100%,54% 100%,51% 74%,57% 52%,52% 30%,56% 0,100% 0,100% 100%,48% 100%,0 100%)}
+.row .rr .chip.cr,#res .chip.cr{display:inline-grid;grid-template-columns:1fr 1fr;column-gap:21px;align-items:center}
+.chip.cr span:first-child{justify-self:end}.chip.cr span:last-child{justify-self:start}
 </style>
 <style>.row .src{text-transform:uppercase;font-size:11px;letter-spacing:.08em;margin-top:2px}</style>
 
