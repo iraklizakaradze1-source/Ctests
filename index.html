@@ -293,7 +293,7 @@ if(focus&&focus.startsWith('lf.o'))[...document.querySelectorAll('.fc')].find(e=
 $('#fbtn').textContent=na?`Filters (${na})`:'Filters';
 $('#fshow').textContent=`Show ${r.length} text${r.length===1?'':'s'}`;
 $('#of').innerHTML=dirty?`<span class="mut" aria-live="polite">${r.length} of ${all.length} texts</span><button class="g" onclick="setF('all')">Clear</button>`:'';
-const row=({t,b,n,st})=>`<div class="row" onclick="openTest('${t.id}')"><div><div class="rt">${esc(t.title)}</div><div class="mut src">${esc(String(t.source||'').split(/\s[–—-]\s|,|\(|:/)[0].trim())}</div></div><div class="rr"><span class="chip${st.gold||st.crk?' gold':''}${st.crk?' cr':''}${st.rank>1?' r'+st.rank:''}" style="--c:var(${st.c})" title="${st.n?st.n+' attempt'+(st.n>1?'s':''):'Not tried yet'}">${st.crk?'<span>★ Mas</span><span>tered</span>':(st.gold?'★ ':'')+st.label+(st.rank===3?starHtml(st.stars):'')}</span><b>${st.n?'last '+Math.round(b*100)+'%':'–'}</b></div></div>`;
+const row=({t,b,n,st})=>`<div class="row" onclick="openTest('${t.id}')"><div><div class="rt">${esc(t.title)}</div><div class="mut src">${esc(String(t.source||'').split(/\s[–—-]\s|,|\(|:/)[0].trim())}</div></div><div class="rr"><span class="chip${st.gold||st.crk?' gold':''}${st.crk?' cr':''}${st.rank>1?' r'+st.rank:''}" style="--c:var(${st.c})" title="${st.n?st.n+' attempt'+(st.n>1?'s':''):'Not tried yet'}">${st.crk?'<span>★ Mas</span><span>tered</span>':(st.gold?'★ ':'')+st.label+(st.rank===3?starHtml(st.sap):'')}</span><b>${st.n?'last '+Math.round(b*100)+'%':'–'}</b></div></div>`;
 const onlyDW=lf.g.length===1&&lf.g[0]===DWG;
 $('#lr').innerHTML=!r.length?'<div class="mut" style="padding:18px">No texts match. Clear a filter to see more.</div>':!onlyDW?r.map(row).join(''):Object.entries(DWSUBS).map(([k,l])=>{const x=r.filter(y=>dwTopic(y.t)===k);return x.length?`<h3 class="fhead">${l}</h3><div>${x.map(row).join('')}</div>`:''}).join('')}
 const R={
@@ -315,13 +315,12 @@ app.innerHTML=`<h1>Statistics</h1>${tabs}${body}`}};
 function tstat(u,id){const A=D.attempts.filter(a=>a.user===u&&a.testId===id).sort((x,y)=>x.ts-y.ts),n=A.length;
 if(!n)return{n:0,acc:null,need:.5,last:0,label:'New',c:'--mut'};
 let w=0,sm=0;A.forEach((a,i)=>{w+=i+1;sm+=(i+1)*a.correct/a.total});const acc=sm/w,last=A[n-1].ts,days=(Date.now()-last)/864e5,need=(1-acc)+Math.min(.15,days*.01);
-/* mark level, replayed in order: a 100% try goes one step up (max 3), any other try one step down */
-const rank=A.reduce((l,x)=>x.total>0&&x.correct>=x.total?Math.min(3,l+1):Math.max(0,l-1),0);
-const now=A[n-1].correct/A[n-1].total,lab=rank===3?['Sapphire','--ok']:rank===2?['Crimson','--ok']:rank===1?['Mastered','--ok']:now>=.7?['Good','--acc']:now>=.5?['Shaky','--amb']:['Hard','--bad'];
+/* mark level, replayed in order: a 100% try goes one step up, any other try one step down.
+   1 = Mastered, 2 = Crimson, 3 and above = Sapphire 1, 2, 3... */
+const lvl=A.reduce((l,x)=>x.total>0&&x.correct>=x.total?l+1:Math.max(0,l-1),0),rank=Math.min(3,lvl),sap=Math.max(0,lvl-2);
+const now=A[n-1].correct/A[n-1].total,lab=rank===3?['Sapphire '+sap,'--ok']:rank===2?['Crimson','--ok']:rank===1?['Mastered','--ok']:now>=.7?['Good','--acc']:now>=.5?['Shaky','--amb']:['Hard','--bad'];
 const crk=!rank&&A.some(x=>x.total>0&&x.correct>=x.total),mk=crk?4:rank;
-/* times this text climbed into Sapphire: one star each */
-let stars=0;A.reduce((l,x)=>{const h=x.total>0&&x.correct>=x.total?Math.min(3,l+1):Math.max(0,l-1);if(h===3&&l<3)stars++;return h},0);
-return{n,acc,need,last,rank,stars,crk,mk,label:crk?'Mastered':lab[0],c:lab[1],gold:rank>=1}}
+return{n,acc,need,last,rank,sap,crk,mk,label:crk?'Mastered':lab[0],c:lab[1],gold:rank>=1}}
 function sdt(e){e.stopPropagation();$('#sm').classList.toggle('open')}
 document.addEventListener('click',e=>{if(!e.target.closest('.sdd')){const m=document.getElementById('sm');if(m)m.classList.remove('open')}});
 function nextTest(){if(!T)return;const cur=T.test;if(cur.cat==='diag')return go('diag');const isT=cur.cat==='task',base=tests().filter(x=>x.id!==cur.id&&(x.cat==='task')===isT);let pool=base;
@@ -333,7 +332,7 @@ function attHtml(t){const A=D.attempts.filter(a=>a.user===D.me&&a.testId===t.id)
 if(!A.length)return'<h3>Your attempts</h3><p class="mut" style="margin:6px 0 0">No attempts on this text yet.</p>';
 const pc=a=>Math.round(a.correct/a.total*100),n=A.length,bs=Math.max(...A.map(pc))+'%',at=Math.round(A.reduce((x,a)=>x+a.secs,0)/n);
 const bl=(v,l)=>`<div><b>${v}</b><span class="mut">${l}</span></div>`;
-let h=`<h3>Your attempts</h3><div class="ast">${bl(n,'tries')}${bl(n>1?pc(A[0])+'% → '+pc(A[n-1])+'%':pc(A[0])+'%',n>1?'first → latest':'first try')}${bl(bs,'best accuracy')}${bl(fmt(at),'avg time')}<div><span class="chip${st.gold?' gold':''}${st.rank>1?' r'+st.rank:''}" style="--c:var(${st.c})">${st.gold?'★ ':''}${st.label}</span></div></div>`;
+let h=`<h3>Your attempts</h3><div class="ast">${bl(n,'tries')}${bl(n>1?pc(A[0])+'% → '+pc(A[n-1])+'%':pc(A[0])+'%',n>1?'first → latest':'first try')}${bl(bs,'best accuracy')}${bl(fmt(at),'avg time')}<div><span class="chip${st.gold?' gold':''}${st.rank>1?' r'+st.rank:''}" style="--c:var(${st.c})">${st.gold?'★ ':''}${st.label}${starHtml(st.sap)}</span></div></div>`;
 h+=`<table><tr><th>#</th><th>When</th><th>Result</th><th>Accuracy</th><th>Time</th></tr>${A.map((a,i)=>`<tr><td>${i+1}</td><td>${new Date(a.ts).toLocaleDateString()} ${new Date(a.ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</td><td>${a.correct}/${a.total}</td><td>${pc(a)}%</td><td>${fmt(a.secs)}</td></tr>`).reverse().join('')}</table>`;
 const g={};A.forEach(a=>a.mistakes.forEach(m=>{(g[m.gap]=g[m.gap]||{m,l:[]}).l.push(m)}));const ks=Object.keys(g).sort((x,y)=>g[y].l.length-g[x].l.length);
 if(ks.length){h+=T&&T.checked&&T.test.id===t.id?`<div class="lab" style="padding-left:0;margin-top:14px">Most-missed gaps</div><table><tr><th>Gap</th><th>Answer</th><th>Your mistakes</th><th>Wrong</th></tr>${ks.slice(0,8).map(k=>{const{m,l}=g[k];return`<tr><td>#${+k+1}</td><td><b>${esc(m.correct)}</b></td><td>${l.map(x=>`<span class="tag">${esc(x.given+(x.typed||'…'))}</span>`).join('')}</td><td>${l.length}/${n}</td></tr>`}).join('')}</table>`:'<p class="mut" style="margin:12px 0 0">Your most-missed gaps appear here after you check this run.</p>'}
@@ -3535,7 +3534,9 @@ const ntTest=R.test;R.test=function(){ntTest.apply(this,arguments);
 $('.wrap').insertAdjacentHTML('afterend','<div id="nts"></div>');
 $('#nxt').insertAdjacentHTML('beforebegin','<button class="g" id="ntb" onclick="ntToggle()">Unhide notes</button> ');ntMarks()};
 const ntCheck=check;check=function(){if(!T.started||T.checked)return;ntCheck();
-const rk=tstat(D.me,T.test.id),ch=document.querySelector('#res .chip.gold');if(ch&&rk.rank>1){ch.textContent='★ '+rk.label;ch.classList.add('r'+rk.rank);if(rk.rank===3)ch.insertAdjacentHTML('beforeend',starHtml(rk.stars))}
+const rk=tstat(D.me,T.test.id);let ch=document.querySelector('#res .chip.gold');
+if(!ch&&(rk.rank||rk.crk)){document.querySelector('#res .big').insertAdjacentHTML('afterend','<p><span class="chip gold" style="font-size:16px;padding:4px 18px"></span></p>');ch=document.querySelector('#res .chip.gold')}
+if(ch&&rk.rank){ch.textContent='★ '+rk.label;if(rk.rank>1)ch.classList.add('r'+rk.rank);ch.insertAdjacentHTML('beforeend',starHtml(rk.sap))}
 if(rk.crk){const c=document.querySelector('#res .chip');if(c){c.innerHTML='<span>★ Mas</span><span>tered</span>';c.classList.add('gold','cr')}}
 /* a gap answered correctly drops its comment (empty text with a newer timestamp, so the removal syncs too) */
 document.querySelectorAll('#txt .gap').forEach((e,i)=>{if(e.classList.contains('ok')&&ntGet(i)){const r={...ntAll()[ntKey(D.me,T.test.id,i)],t:'',ts:Date.now()};ntAll()[r.id]=r;save();ntPush(r)}});
@@ -3690,7 +3691,7 @@ for(let k=0;k*step*2<tune.length*step;k++)tone([130.81,196,174.61,196][k%4],k*st
 const end=tune.length*step+.04;[C,E,G,c,e].forEach((f,k)=>bell(f,end+k*.018,1.4,.085));tone(130.81,end,1,.2,'sine');
 for(let k=0;k<4+rank*3;k++)tone([2093,2637,3136,4186][k%4],end+.12+k*.07,.3,.035,'sine')}
 /* celebration when a check moves a C-test up to Mastered, Crimson or Sapphire */
-function lvlShow(rank,fix){const C=[,['★ Mastered','#ffc933','#3b2700','linear-gradient(110deg,#e9b223,#ffe27a,#e9a81c)'],['★ Crimson','#ff1f4b','#fff','linear-gradient(110deg,#a80d2e,#dc143c,#a80d2e)'],['★ Sapphire','#38a0ff','#fff','linear-gradient(110deg,#0f2b80,#2559c9,#0f2b80)']][rank];
+function lvlShow(rank,fix,sap){const C=[,['★ Mastered','#ffc933','#3b2700','linear-gradient(110deg,#e9b223,#ffe27a,#e9a81c)'],['★ Crimson','#ff1f4b','#fff','linear-gradient(110deg,#a80d2e,#dc143c,#a80d2e)'],['★ Sapphire '+sap,'#38a0ff','#fff','linear-gradient(110deg,#0f2b80,#2559c9,#0f2b80)']][rank];
 const old=document.getElementById('lvl');if(old)old.remove();const d=document.createElement('div');d.id='lvl';d.setAttribute('role','status');
 d.style.cssText=`--g:${C[1]};--fg:${C[2]};--bg:${C[3]}`;
 let dots='';for(let i=0;i<60;i++)dots+=`<i style="left:${Math.random()*100}%;--x:${Math.random()*120-60}px;--r:${Math.random()*900-450}deg;animation-delay:${Math.random()*.9}s;animation-duration:${1.8+Math.random()*1.2}s"></i>`;
@@ -3704,7 +3705,7 @@ const sweep=(f1,f2,at,len,vol,type)=>{const o=ac.createOscillator(),g=ac.createG
 const buf=ac.createBuffer(1,ac.sampleRate*.18,ac.sampleRate),a=buf.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/a.length,3);
 const n=ac.createBufferSource(),v=ac.createGain();n.buffer=buf;v.gain.value=.3;n.connect(v);v.connect(ac.destination);n.start(now+.9);
 sweep(180,45,.9,.35,.35,'sine');sweep(2400,2300,.92,.4,.05,'sine')}
-(()=>{const inner=check;check=function(){if(!T||!T.started||T.checked)return inner.apply(this,arguments);const id=T.test.id,was=tstat(D.me,id),before=was.rank||0;inner.apply(this,arguments);const after=tstat(D.me,id).rank;if(after>before)lvlShow(after,was.crk&&after===1)}})();
+(()=>{const inner=check;check=function(){if(!T||!T.started||T.checked)return inner.apply(this,arguments);const id=T.test.id,was=tstat(D.me,id),before=was.rank||0;inner.apply(this,arguments);const after=tstat(D.me,id);if(after.rank>before||after.sap>(was.sap||0))lvlShow(after.rank,was.crk&&after.rank===1,after.sap)}})();
 </script>
 <script>
 /* reload = same place: remember screen, open text, back history, filters and scroll */
@@ -3728,13 +3729,16 @@ if(!confirm('Restart this test? Your answers and time so far will be lost.')){e.
 addEventListener('beforeunload',e=>{if(running()){e.preventDefault();e.returnValue=''}})})();
 </script>
 <style>
-.tw{position:absolute;font-style:normal;font-size:12px;line-height:1;color:#dff4ff;text-shadow:0 0 6px #38a0ff;pointer-events:none;animation:twstar 1.5s ease-in-out infinite}
-@keyframes twstar{0%,100%{opacity:.55;transform:scale(.8)}50%{opacity:1;transform:scale(1.2) rotate(45deg)}}
-@media(prefers-reduced-motion:reduce){.tw{animation:none}}
+.spk{position:absolute;font-style:normal;font-size:12px;line-height:1;color:#dff4ff;text-shadow:0 0 6px #38a0ff;pointer-events:none;animation:spkstar 1.5s ease-in-out infinite}
+@keyframes spkstar{0%,100%{opacity:.55;transform:scale(.8)}50%{opacity:1;transform:scale(1.2) rotate(45deg)}}
+@media(prefers-reduced-motion:reduce){.spk{animation:none}}
 </style>
 <script>
-/* spots around the badge, filled in order; 12 at most so it stays readable */
-function starHtml(n){const P=[[-5,-32],[101,88],[99,-34],[-4,90],[50,-42],[52,100],[24,-36],[76,94],[75,-38],[25,96],[-9,30],[108,30]];return P.slice(0,n).map((p,i)=>`<i class="tw" aria-hidden="true" style="left:calc(${p[0]}% - 6px);top:${p[1]}%;animation-delay:${(i*.37%1.5).toFixed(2)}s">✦</i>`).join('')}
+/* one star per Sapphire level: 24 spots around the badge, filled in order; further stars go slightly further out */
+function starHtml(n){const P=[[-5,-32],[101,88],[99,-34],[-4,90],[50,-42],[52,100],[24,-36],[76,94],[75,-38],[25,96],[-9,30],[108,30],
+[12,-48],[88,108],[88,-50],[12,110],[37,-55],[64,112],[63,-56],[38,113],[-13,-5],[112,62],[112,-4],[-13,62]];
+return Array.from({length:n},(_,i)=>{const p=P[i%24],k=Math.floor(i/24),x=p[0]+(p[0]<50?-7:7)*k,y=p[1]+(p[1]<30?-22:22)*k;
+return`<i class="spk" aria-hidden="true" style="left:calc(${x}% - 6px);top:${y}%;animation-delay:${(i*.37%1.5).toFixed(2)}s">✦</i>`}).join('')}
 </script>
 <style>
 #lvl.fix{animation-duration:4.2s}
