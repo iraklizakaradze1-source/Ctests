@@ -3697,7 +3697,17 @@ d.style.cssText=`--g:${C[1]};--fg:${C[2]};--bg:${C[3]}`;
 let dots='';for(let i=0;i<60;i++)dots+=`<i style="left:${Math.random()*100}%;--x:${Math.random()*120-60}px;--r:${Math.random()*900-450}deg;animation-delay:${Math.random()*.9}s;animation-duration:${1.8+Math.random()*1.2}s"></i>`;
 if(fix){lvlMend();lvlSound(rank,1.15)}else lvlSound(rank);
 d.innerHTML='<span class="rays"></span>'+dots+`<span class="t">${C[0]}</span>`;if(fix){d.classList.add('fix');const t=d.querySelector('.t');t.outerHTML=`<div class="mend"><span class="t h l">${C[0]}</span><span class="t h r">${C[0]}</span><span class="seam"></span></div>`}
-document.body.appendChild(d);setTimeout(()=>d.remove(),fix?4300:3300)}
+document.body.appendChild(d);if(rank===3)lvlStar(d,sap);setTimeout(()=>d.remove(),fix?4300:rank===3?4800:3300)}
+/* Sapphire: a big star appears in the centre, then flies to its place around the badge */
+function lvlStar(d,sap){const t=d.querySelector('.t');d.classList.add('sap');
+/* spans, not <i>: inside #lvl every <i> is confetti */
+t.insertAdjacentHTML('beforeend',starHtml(sap).replace(/<i /g,'<span ').replace(/<\/i>/g,'</span>'));
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+const spot=t.querySelectorAll('.spk')[sap-1];spot.style.visibility='hidden';
+setTimeout(()=>{if(!d.isConnected)return;const r=spot.getBoundingClientRect(),big=document.createElement('span');big.className='bigstar';big.textContent='✦';d.appendChild(big);
+const to=`translate(${r.left+r.width/2-innerWidth/2}px,${r.top+r.height/2-innerHeight/2}px) scale(${r.height/big.offsetHeight}) rotate(360deg)`;
+big.animate([{transform:'scale(0) rotate(-180deg)',offset:0},{transform:'scale(1.15) rotate(0deg)',offset:.25},{transform:'scale(1) rotate(0deg)',offset:.5,easing:'cubic-bezier(.6,0,.3,1)'},{transform:to,offset:1}],{duration:1900,fill:'forwards'})
+.onfinish=()=>{big.remove();spot.style.visibility=''}},700)}
 /* repair sound: the halves slide in, clack together, then the chime */
 function lvlMend(){const ac=lvlAudio();if(!ac)return;const now=ac.currentTime+.05;
 const sweep=(f1,f2,at,len,vol,type)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f1,now+at);o.frequency.exponentialRampToValueAtTime(f2,now+at+len);g.gain.setValueAtTime(.0001,now+at);g.gain.exponentialRampToValueAtTime(vol,now+at+len*.7);g.gain.exponentialRampToValueAtTime(.0001,now+at+len);o.connect(g);g.connect(ac.destination);o.start(now+at);o.stop(now+at+len+.05)};
@@ -3741,6 +3751,9 @@ return Array.from({length:n},(_,i)=>{const p=P[i%24],k=Math.floor(i/24),x=p[0]+(
 return`<i class="spk" aria-hidden="true" style="left:calc(${x}% - 6px);top:${y}%;animation-delay:${(i*.37%1.5).toFixed(2)}s">✦</i>`}).join('')}
 </script>
 <style>
+#lvl.sap{animation-duration:4.7s}
+#lvl .spk{font-size:clamp(20px,5vw,30px);margin-left:calc(6px - .5em)}
+#lvl .bigstar{position:fixed;left:50%;top:50%;width:1em;height:1em;margin:-.5em 0 0 -.5em;z-index:2;font-size:min(46vmin,260px);line-height:1;text-align:center;color:#eaf7ff;text-shadow:0 0 24px #38a0ff,0 0 60px #38a0ff}
 #lvl.fix{animation-duration:4.2s}
 #lvl .mend{position:relative;z-index:1;display:grid}
 #lvl .mend .h{grid-area:1/1;animation:mendl .9s cubic-bezier(.6,0,1,.5) both;clip-path:polygon(0 0,52% 0,46% 28%,56% 48%,44% 70%,52% 100%,0 100%);box-shadow:none}
