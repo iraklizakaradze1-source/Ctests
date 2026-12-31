@@ -3657,14 +3657,62 @@ document.addEventListener('input',e=>{const a=ins(),i=a.indexOf(e.target);if(i<0
 })();
 </script>
 <style>
+#lvl{position:fixed;inset:0;z-index:60;pointer-events:none;display:grid;place-items:center;overflow:hidden;box-shadow:inset 0 0 120px 30px var(--g);animation:lvlfade 3.2s ease forwards}
+#lvl .t{padding:16px 40px;border-radius:999px;font:800 clamp(26px,8vw,48px)/1.2 system-ui,sans-serif;color:var(--fg);background:var(--bg);box-shadow:0 0 30px var(--g),0 0 80px var(--g);animation:lvlpop .7s cubic-bezier(.2,1.6,.4,1) both}
+#lvl .ring{position:absolute;width:160px;height:160px;border-radius:50%;border:4px solid var(--g);box-shadow:0 0 30px var(--g);opacity:0;animation:lvlring 1.6s ease-out 2}
+#lvl .ring+.ring{animation-delay:.4s}
+#lvl i{position:absolute;left:50%;top:50%;width:9px;height:9px;border-radius:50%;background:var(--g);box-shadow:0 0 12px var(--g);animation:lvlfly 1.7s ease-out both}
+@keyframes lvlfade{0%{opacity:0}8%,80%{opacity:1}100%{opacity:0}}
+@keyframes lvlpop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes lvlring{0%{transform:scale(.3);opacity:1}100%{transform:scale(6);opacity:0}}
+@keyframes lvlfly{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+@media(prefers-reduced-motion:reduce){#lvl .t{animation:none}#lvl .ring,#lvl i{display:none}}
+</style>
+<script>
+/* celebration when a check moves a C-test up to Mastered, Crimson or Sapphire */
+function lvlShow(rank){const C=[,['★ Mastered','#ffc933','#3b2700','linear-gradient(110deg,#e9b223,#ffe27a,#e9a81c)'],['★ Crimson','#ff1f4b','#fff','linear-gradient(110deg,#a80d2e,#dc143c,#a80d2e)'],['★ Sapphire','#38a0ff','#fff','linear-gradient(110deg,#0f2b80,#2559c9,#0f2b80)']][rank];
+const old=document.getElementById('lvl');if(old)old.remove();const d=document.createElement('div');d.id='lvl';d.setAttribute('role','status');
+d.style.cssText=`--g:${C[1]};--fg:${C[2]};--bg:${C[3]}`;
+let dots='';for(let i=0;i<36;i++){const a=i/36*Math.PI*2,r=28+Math.random()*32;dots+=`<i style="--x:${Math.cos(a)*r}vmax;--y:${Math.sin(a)*r}vmax;animation-delay:${Math.random()*.35}s"></i>`}
+d.innerHTML='<span class="ring"></span><span class="ring"></span>'+dots+`<span class="t">${C[0]}</span>`;document.body.appendChild(d);setTimeout(()=>d.remove(),3300)}
+(()=>{const inner=check;check=function(){if(!T||!T.started||T.checked)return inner.apply(this,arguments);const id=T.test.id,before=tstat(D.me,id).rank||0;inner.apply(this,arguments);const after=tstat(D.me,id).rank;if(after>before)lvlShow(after)}})();
+</script>
+<script>
+/* reload = same place: remember screen, open text, back history, filters and scroll */
+(()=>{const K='ctest-place';let saved=null;try{saved=JSON.parse(localStorage.getItem(K))}catch(e){}
+let ready=false;
+const keep=()=>{if(!ready||!D.me)return;try{const c=navCur();localStorage.setItem(K,JSON.stringify({u:D.me,v:c.v,id:c.id,blitz:!!document.getElementById('bt'),nav:NAV,lf,y:scrollY}))}catch(e){}};
+const start=()=>{setInterval(keep,700);addEventListener('pagehide',keep)};
+const done=()=>{ready=true;start()};
+const restore=tries=>{const p=saved;try{
+if(p.v==='test'&&!tests().some(t=>t.id===p.id)){if(tries<20)return setTimeout(()=>restore(tries+1),250);go('subject');return done()}
+if(p.lf)Object.assign(lf,p.lf);
+if(p.blitz)bStart();else if(p.v==='test')openTest(p.id);else if(p.v==='mtest')openMath(p.id);else go(p.v);
+NAV.length=0;NAV.push(...(p.nav||[]));updBk();setTimeout(()=>scrollTo(0,p.y||0),60)}catch(e){console.warn(e);go('subject')}done()};
+setTimeout(()=>{if(saved&&D.me&&saved.u===D.me&&saved.v&&saved.v!=='users')restore(0);else done()},0)})();
+</script>
+<script>
+/* a running C-test asks before it is thrown away, by Retry or by reloading / closing the page */
+(()=>{const running=()=>view==='test'&&!!T&&T.started&&!T.checked;
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[onclick^="openTest("]');if(!b||b.textContent.trim()!=='Retry'||!running())return;
+if(!confirm('Restart this test? Your answers and time so far will be lost.')){e.preventDefault();e.stopPropagation()}},true);
+addEventListener('beforeunload',e=>{if(running()){e.preventDefault();e.returnValue=''}})})();
+</script>
+
+
+
+<style>
 /* every badge in the list is the same size */
 .row .rr .chip{box-sizing:border-box;width:118px;height:26px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;flex:none}
 /* marks: gold = Mastered, red = Crimson, blue = Sapphire; each glows in its own colour */
 .chip.gold:not(.r2):not(.r3){box-shadow:0 0 12px #ffc933b0}
-.chip.r2,.chip.r3{position:relative;color:#fff!important;text-shadow:0 1px 2px #0008;background-size:250% 100%!important;animation:goldsheen 2.4s linear infinite,mkglow 1.8s ease-in-out infinite}
-.chip.r2{--g:#ff1f4b;border-color:#ff6a85!important;background:linear-gradient(110deg,#a80d2e 0%,#a80d2e 20%,#ff5a6e 42%,#dc143c 58%,#a80d2e 80%)!important}
-.chip.r3{--g:#38a0ff;border-color:#9bd2ff!important;background:linear-gradient(110deg,#0f2b80 0%,#0f2b80 20%,#2559c9 45%,#1a46aa 60%,#0f2b80 80%)!important}
-@keyframes mkglow{0%,100%{box-shadow:0 0 6px var(--g),0 0 12px var(--g)}50%{box-shadow:0 0 12px var(--g),0 0 26px var(--g)}}
+.chip.r2,.chip.r3{position:relative;color:#fff!important;text-shadow:0 1px 2px #0008;background-size:250% 100%!important;animation:goldsheen 3s linear infinite,mkglow 2s ease-in-out infinite alternate}
+.chip.r2{--g:#ff1f4b;border-color:transparent!important;background:linear-gradient(110deg,#a80d2e 0%,#a80d2e 20%,#ff5a6e 42%,#dc143c 58%,#a80d2e 80%)!important}
+.chip.r3{--g:#38a0ff;border-color:transparent!important;background:linear-gradient(110deg,#0f2b80 0%,#0f2b80 20%,#2559c9 45%,#1a46aa 60%,#0f2b80 80%)!important}
+@keyframes mkglow{from{box-shadow:0 0 6px var(--g),0 0 12px var(--g)}to{box-shadow:0 0 12px var(--g),0 0 26px var(--g)}}
+/* same speeds as gold, started a third of a cycle apart (sheen 3s, glow 4s there and back) */
+.chip.r2{animation-delay:-1s,-1.333s}
+.chip.r3{animation-delay:-2s,-2.667s}
 .chip.r2::before,.chip.r2::after{content:'';position:absolute;bottom:60%;width:5px;height:5px;border-radius:50%;background:#ff8a3d;box-shadow:0 0 6px #ff3d2e;pointer-events:none;animation:ember 1.6s ease-out infinite}
 .chip.r2::before{left:18%}.chip.r2::after{left:74%;animation-delay:.8s}
 @keyframes ember{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translate(4px,-16px) scale(.3)}}
