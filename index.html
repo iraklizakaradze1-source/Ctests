@@ -3677,23 +3677,28 @@ let lvlAC;
 function lvlAudio(){try{const A=window.AudioContext||window.webkitAudioContext;if(!lvlAC&&A)lvlAC=new A();if(lvlAC&&lvlAC.state==='suspended')lvlAC.resume()}catch(e){}return lvlAC}
 addEventListener('pointerdown',lvlAudio,true);addEventListener('keydown',lvlAudio,true);
 function lvlSound(rank,delay=0){const ac=lvlAudio();if(!ac)return;const now=ac.currentTime+.05+delay;
-const tone=(f,at,len,vol,type)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0.0001,now+at);g.gain.exponentialRampToValueAtTime(vol,now+at+.02);g.gain.exponentialRampToValueAtTime(0.0001,now+at+len);o.connect(g);g.connect(ac.destination);o.start(now+at);o.stop(now+at+len+.05)};
-const N=[523.25,659.25,783.99,1046.5,1318.5].slice(0,rank+2);
-N.forEach((f,i)=>tone(f,i*.11,.5,.14,'triangle'));
-const end=N.length*.11;[N[0],N[N.length-2],N[N.length-1]].forEach(f=>tone(f,end,1.2,.08,'sine'));
-if(rank===3)[2093,2637,3136].forEach((f,i)=>tone(f,end+.15+i*.09,.6,.04,'sine'))}
+/* happy tune in C major: bell-like plucks over a bouncy bass, then a big chord and sparkles. Higher ranks play longer. */
+const out=ac.createDynamicsCompressor();out.connect(ac.destination);
+const tone=(f,at,len,vol,type)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,now+at);g.gain.exponentialRampToValueAtTime(vol,now+at+.012);g.gain.exponentialRampToValueAtTime(.0001,now+at+len);o.connect(g);g.connect(out);o.start(now+at);o.stop(now+at+len+.05)};
+const bell=(f,at,len,vol)=>{tone(f,at,len,vol,'triangle');tone(f*2,at,len*.5,vol*.35,'sine');tone(f*3,at,len*.25,vol*.15,'sine')};
+const C=523.25,D=587.33,E=659.25,F=698.46,G=783.99,A=880,B=987.77,c=1046.5,e=1318.5,g=1568,step=.12;
+const tune=[[C,E,G,c,0,G,c],[C,E,G,c,0,A,B,c,0,e],[C,E,G,c,G,c,e,0,F,A,c,F*2,0,B,D*2,g]][rank-1];
+tune.forEach((f,k)=>{if(f)bell(f,k*step,.35,.16)});
+for(let k=0;k*step*2<tune.length*step;k++)tone([130.81,196,174.61,196][k%4],k*step*2,.2,.16,'sine');
+const end=tune.length*step+.04;[C,E,G,c,e].forEach((f,k)=>bell(f,end+k*.018,1.4,.085));tone(130.81,end,1,.2,'sine');
+for(let k=0;k<4+rank*3;k++)tone([2093,2637,3136,4186][k%4],end+.12+k*.07,.3,.035,'sine')}
 /* celebration when a check moves a C-test up to Mastered, Crimson or Sapphire */
 function lvlShow(rank,fix){const C=[,['★ Mastered','#ffc933','#3b2700','linear-gradient(110deg,#e9b223,#ffe27a,#e9a81c)'],['★ Crimson','#ff1f4b','#fff','linear-gradient(110deg,#a80d2e,#dc143c,#a80d2e)'],['★ Sapphire','#38a0ff','#fff','linear-gradient(110deg,#0f2b80,#2559c9,#0f2b80)']][rank];
 const old=document.getElementById('lvl');if(old)old.remove();const d=document.createElement('div');d.id='lvl';d.setAttribute('role','status');
 d.style.cssText=`--g:${C[1]};--fg:${C[2]};--bg:${C[3]}`;
 let dots='';for(let i=0;i<60;i++)dots+=`<i style="left:${Math.random()*100}%;--x:${Math.random()*120-60}px;--r:${Math.random()*900-450}deg;animation-delay:${Math.random()*.9}s;animation-duration:${1.8+Math.random()*1.2}s"></i>`;
-if(fix){lvlMend();lvlSound(rank,1)}else lvlSound(rank);
+if(fix){lvlMend();lvlSound(rank,1.15)}else lvlSound(rank);
 d.innerHTML='<span class="rays"></span>'+dots+`<span class="t">${C[0]}</span>`;if(fix){d.classList.add('fix');const t=d.querySelector('.t');t.outerHTML=`<div class="mend"><span class="t h l">${C[0]}</span><span class="t h r">${C[0]}</span><span class="seam"></span></div>`}
 document.body.appendChild(d);setTimeout(()=>d.remove(),fix?4300:3300)}
 /* repair sound: the halves slide in, clack together, then the chime */
 function lvlMend(){const ac=lvlAudio();if(!ac)return;const now=ac.currentTime+.05;
 const sweep=(f1,f2,at,len,vol,type)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f1,now+at);o.frequency.exponentialRampToValueAtTime(f2,now+at+len);g.gain.setValueAtTime(.0001,now+at);g.gain.exponentialRampToValueAtTime(vol,now+at+len*.7);g.gain.exponentialRampToValueAtTime(.0001,now+at+len);o.connect(g);g.connect(ac.destination);o.start(now+at);o.stop(now+at+len+.05)};
-sweep(120,520,0,.9,.09,'sawtooth');sweep(160,700,0,.9,.06,'triangle');
+[392,440,523.25,587.33,659.25,783.99].forEach((f,k)=>sweep(f,f*1.01,k*.14,.2,.09,'triangle'));
 const buf=ac.createBuffer(1,ac.sampleRate*.18,ac.sampleRate),a=buf.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/a.length,3);
 const n=ac.createBufferSource(),v=ac.createGain();n.buffer=buf;v.gain.value=.3;n.connect(v);v.connect(ac.destination);n.start(now+.9);
 sweep(180,45,.9,.35,.35,'sine');sweep(2400,2300,.92,.4,.05,'sine')}
