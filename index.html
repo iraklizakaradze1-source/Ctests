@@ -293,7 +293,7 @@ if(focus&&focus.startsWith('lf.o'))[...document.querySelectorAll('.fc')].find(e=
 $('#fbtn').textContent=na?`Filters (${na})`:'Filters';
 $('#fshow').textContent=`Show ${r.length} text${r.length===1?'':'s'}`;
 $('#of').innerHTML=dirty?`<span class="mut" aria-live="polite">${r.length} of ${all.length} texts</span><button class="g" onclick="setF('all')">Clear</button>`:'';
-const row=({t,b,n,st})=>`<div class="row" onclick="openTest('${t.id}')"><div><div class="rt">${esc(t.title)}</div><div class="mut src">${esc(String(t.source||'').split(/\s[–—-]\s|,|\(|:/)[0].trim())}</div></div><div class="rr"><span class="chip${st.gold||st.crk?' gold':''}${st.crk?' cr':''}${st.rank>1?' r'+st.rank:''}" style="--c:var(${st.c})" title="${st.n?st.n+' attempt'+(st.n>1?'s':''):'Not tried yet'}">${st.crk?'<span>★ Mas</span><span>tered</span>':(st.gold?'★ ':'')+st.label}</span><b>${st.n?'last '+Math.round(b*100)+'%':'–'}</b></div></div>`;
+const row=({t,b,n,st})=>`<div class="row" onclick="openTest('${t.id}')"><div><div class="rt">${esc(t.title)}</div><div class="mut src">${esc(String(t.source||'').split(/\s[–—-]\s|,|\(|:/)[0].trim())}</div></div><div class="rr"><span class="chip${st.gold||st.crk?' gold':''}${st.crk?' cr':''}${st.rank>1?' r'+st.rank:''}" style="--c:var(${st.c})" title="${st.n?st.n+' attempt'+(st.n>1?'s':''):'Not tried yet'}">${st.crk?'<span>★ Mas</span><span>tered</span>':(st.gold?'★ ':'')+st.label+(st.rank===3?starHtml(st.stars):'')}</span><b>${st.n?'last '+Math.round(b*100)+'%':'–'}</b></div></div>`;
 const onlyDW=lf.g.length===1&&lf.g[0]===DWG;
 $('#lr').innerHTML=!r.length?'<div class="mut" style="padding:18px">No texts match. Clear a filter to see more.</div>':!onlyDW?r.map(row).join(''):Object.entries(DWSUBS).map(([k,l])=>{const x=r.filter(y=>dwTopic(y.t)===k);return x.length?`<h3 class="fhead">${l}</h3><div>${x.map(row).join('')}</div>`:''}).join('')}
 const R={
@@ -319,7 +319,9 @@ let w=0,sm=0;A.forEach((a,i)=>{w+=i+1;sm+=(i+1)*a.correct/a.total});const acc=sm
 const rank=A.reduce((l,x)=>x.total>0&&x.correct>=x.total?Math.min(3,l+1):Math.max(0,l-1),0);
 const now=A[n-1].correct/A[n-1].total,lab=rank===3?['Sapphire','--ok']:rank===2?['Crimson','--ok']:rank===1?['Mastered','--ok']:now>=.7?['Good','--acc']:now>=.5?['Shaky','--amb']:['Hard','--bad'];
 const crk=!rank&&A.some(x=>x.total>0&&x.correct>=x.total),mk=crk?4:rank;
-return{n,acc,need,last,rank,crk,mk,label:crk?'Mastered':lab[0],c:lab[1],gold:rank>=1}}
+/* times this text climbed into Sapphire: one star each */
+let stars=0;A.reduce((l,x)=>{const h=x.total>0&&x.correct>=x.total?Math.min(3,l+1):Math.max(0,l-1);if(h===3&&l<3)stars++;return h},0);
+return{n,acc,need,last,rank,stars,crk,mk,label:crk?'Mastered':lab[0],c:lab[1],gold:rank>=1}}
 function sdt(e){e.stopPropagation();$('#sm').classList.toggle('open')}
 document.addEventListener('click',e=>{if(!e.target.closest('.sdd')){const m=document.getElementById('sm');if(m)m.classList.remove('open')}});
 function nextTest(){if(!T)return;const cur=T.test;if(cur.cat==='diag')return go('diag');const isT=cur.cat==='task',base=tests().filter(x=>x.id!==cur.id&&(x.cat==='task')===isT);let pool=base;
@@ -3533,7 +3535,7 @@ const ntTest=R.test;R.test=function(){ntTest.apply(this,arguments);
 $('.wrap').insertAdjacentHTML('afterend','<div id="nts"></div>');
 $('#nxt').insertAdjacentHTML('beforebegin','<button class="g" id="ntb" onclick="ntToggle()">Unhide notes</button> ');ntMarks()};
 const ntCheck=check;check=function(){if(!T.started||T.checked)return;ntCheck();
-const rk=tstat(D.me,T.test.id),ch=document.querySelector('#res .chip.gold');if(ch&&rk.rank>1){ch.textContent='★ '+rk.label;ch.classList.add('r'+rk.rank)}
+const rk=tstat(D.me,T.test.id),ch=document.querySelector('#res .chip.gold');if(ch&&rk.rank>1){ch.textContent='★ '+rk.label;ch.classList.add('r'+rk.rank);if(rk.rank===3)ch.insertAdjacentHTML('beforeend',starHtml(rk.stars))}
 if(rk.crk){const c=document.querySelector('#res .chip');if(c){c.innerHTML='<span>★ Mas</span><span>tered</span>';c.classList.add('gold','cr')}}
 /* a gap answered correctly drops its comment (empty text with a newer timestamp, so the removal syncs too) */
 document.querySelectorAll('#txt .gap').forEach((e,i)=>{if(e.classList.contains('ok')&&ntGet(i)){const r={...ntAll()[ntKey(D.me,T.test.id,i)],t:'',ts:Date.now()};ntAll()[r.id]=r;save();ntPush(r)}});
@@ -3726,6 +3728,15 @@ if(!confirm('Restart this test? Your answers and time so far will be lost.')){e.
 addEventListener('beforeunload',e=>{if(running()){e.preventDefault();e.returnValue=''}})})();
 </script>
 <style>
+.tw{position:absolute;font-style:normal;font-size:12px;line-height:1;color:#dff4ff;text-shadow:0 0 6px #38a0ff;pointer-events:none;animation:twstar 1.5s ease-in-out infinite}
+@keyframes twstar{0%,100%{opacity:.55;transform:scale(.8)}50%{opacity:1;transform:scale(1.2) rotate(45deg)}}
+@media(prefers-reduced-motion:reduce){.tw{animation:none}}
+</style>
+<script>
+/* spots around the badge, filled in order; 12 at most so it stays readable */
+function starHtml(n){const P=[[-5,-32],[101,88],[99,-34],[-4,90],[50,-42],[52,100],[24,-36],[76,94],[75,-38],[25,96],[-9,30],[108,30]];return P.slice(0,n).map((p,i)=>`<i class="tw" aria-hidden="true" style="left:calc(${p[0]}% - 6px);top:${p[1]}%;animation-delay:${(i*.37%1.5).toFixed(2)}s">✦</i>`).join('')}
+</script>
+<style>
 #lvl.fix{animation-duration:4.2s}
 #lvl .mend{position:relative;z-index:1;display:grid}
 #lvl .mend .h{grid-area:1/1;animation:mendl .9s cubic-bezier(.6,0,1,.5) both;clip-path:polygon(0 0,52% 0,46% 28%,56% 48%,44% 70%,52% 100%,0 100%);box-shadow:none}
@@ -3764,10 +3775,8 @@ clip-path:polygon(0 0,50% 0,46% 30%,51% 52%,45% 74%,48% 100%,54% 100%,51% 74%,57
 .chip.r2::before,.chip.r2::after{content:'';position:absolute;bottom:60%;width:5px;height:5px;border-radius:50%;background:#ff8a3d;box-shadow:0 0 6px #ff3d2e;pointer-events:none;animation:ember 1.6s ease-out infinite}
 .chip.r2::before{left:18%}.chip.r2::after{left:74%;animation-delay:.8s}
 @keyframes ember{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translate(4px,-16px) scale(.3)}}
-.chip.r3::before,.chip.r3::after{content:'✦';position:absolute;color:#dff4ff;text-shadow:0 0 6px #38a0ff;pointer-events:none;animation:twinkle 1.5s ease-in-out infinite}
-.chip.r3::before{left:-6px;top:-9px;font-size:13px}.chip.r3::after{right:-5px;bottom:-8px;font-size:11px;animation-delay:.7s}
 @keyframes twinkle{0%,100%{opacity:0;transform:scale(.4) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(45deg)}}
-@media(prefers-reduced-motion:reduce){.chip.r2,.chip.r3{animation:none;box-shadow:0 0 12px var(--g)}.chip.r2::before,.chip.r2::after,.chip.r3::before,.chip.r3::after{display:none}}
+@media(prefers-reduced-motion:reduce){.chip.r2,.chip.r3{animation:none;box-shadow:0 0 12px var(--g)}.chip.r2::before,.chip.r2::after{display:none}}
 </style>
 
 
