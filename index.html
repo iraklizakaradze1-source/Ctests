@@ -1491,12 +1491,13 @@ const bpXp=(ok,total)=>total?Math.round(10*ok*ok/total):0;
 const bpSum=list=>{const run={};return[...list].sort((a,b)=>a.ts-b.ts).reduce((s,a)=>{let n=0;if(a.rid){n=a.correct===a.total?(run[a.rid]||0)+1:0;run[a.rid]=n}return s+Math.round(bpXp(a.correct,a.total)*(1+Math.min(Math.max(n-1,0),10)/10))},0)};
 const bpTotal=()=>bpSum(D.attempts.filter(a=>a.user===D.me&&String(a.testId).startsWith('blitz-')&&DAY(a.ts)>=BP_START));
 const bpChip=([n,g,fg,glow,st],got)=>`<span style="position:relative;display:inline-block;white-space:nowrap;padding:5px 11px;border-radius:99px;font-weight:700;font-size:13px;background:linear-gradient(110deg,${g});color:${fg};${got?`box-shadow:0 0 14px ${glow}`:'filter:grayscale(.8);opacity:.45'}">★ ${n}${got&&st?starHtml(st):''}</span>`;
+const bpX=xp=>xp<BP_STEP?xp/BP_STEP*BP_W/2:Math.min(BP.length-.5,xp/BP_STEP-.5)*BP_W;
 function bpBar(xp){const n=Math.min(BP.length,Math.floor(xp/BP_STEP)),W=BP_W,
 /* badge i sits in the middle of slot i, and the line reaches it at exactly (i+1)*BP_STEP XP */
-x=xp<BP_STEP?xp/BP_STEP*W/2:Math.min(BP.length-.5,xp/BP_STEP-.5)*W;
-return`<div style="display:flex;justify-content:space-between;gap:8px"><b>${xp.toLocaleString()} XP</b><span class="mut">${n===BP.length?'Battle pass complete':`${(n+1)*BP_STEP-xp} XP to ${BP[n][0]}`}</span></div>
+x=bpX(xp);
+return`<div style="display:flex;justify-content:space-between;gap:8px"><b class="bpx">${xp.toLocaleString()} XP</b><span class="mut">${n===BP.length?'Battle pass complete':`${(n+1)*BP_STEP-xp} XP to ${BP[n][0]}`}</span></div>
 <div class="bpt" style="overflow-x:auto;padding:4px 0"><div style="position:relative;width:${W*BP.length}px;height:156px;display:flex">
-<div style="position:absolute;left:0;top:74px;width:${W*(BP.length-.5)}px;height:8px;border-radius:4px;background:var(--line)"></div><div style="position:absolute;left:0;top:74px;width:${x}px;height:8px;border-radius:4px;background:var(--acc)"></div>
+<div style="position:absolute;left:0;top:74px;width:${W*(BP.length-.5)}px;height:8px;border-radius:4px;background:var(--line)"></div><div class="bpfill" style="position:absolute;left:0;top:74px;width:${x}px;height:8px;border-radius:4px;background:var(--acc)"></div>
 ${BP.map((t,i)=>{const up=i%2===0,got=i<n,c=got?'var(--acc)':'var(--line)';return`<div style="width:${W}px;position:relative">
 <div style="position:absolute;left:calc(50% - 1px);top:${up?40:82}px;width:2px;height:34px;background:${c}"></div>
 <div style="position:absolute;left:calc(50% - 7px);top:71px;width:14px;height:14px;border-radius:50%;background:${c}"></div>
@@ -1509,7 +1510,7 @@ function bpEquip(i){if(i>=bpUnlocked())return;try{localStorage.setItem('bpSkin:'
 const bpVars=()=>{const t=BP[bpSkin()]||BP0;return`--sk:linear-gradient(90deg,${t[1]});--skg:${t[3]};--skf:${t[2]}`};
 /* scroll the track so the end of the filled line is in view */
 function bpScroll(){const t=document.querySelector('.bpt');if(t)t.scrollLeft=Math.max(0,bpTotal()/BP_STEP*BP_W-t.clientWidth/2)}
-R.blitz=function(){bz();B=null;app.innerHTML=`<div style="max-width:760px;margin:32px auto;text-align:center"><h1>⚡ Blitz</h1><div class="card" style="text-align:left">${bpBar(bpTotal())}<div class="mut" style="font-size:12px;text-align:center">Tap an unlocked badge to use its colour in the game</div></div><p><button onclick="bStart()" style="min-width:140px;font-size:15px;font-weight:600;padding:9px 28px;border-radius:9px">Play</button></p></div>`;bpScroll();bpCelebrate()};
+R.blitz=function(){bz();B=null;app.innerHTML=`<div style="max-width:760px;margin:32px auto;text-align:center"><h1>⚡ Blitz</h1><div class="card" style="text-align:left"><div id="bpw">${bpBar(Math.min(bpShown()??bpTotal(),bpTotal()))}</div><div class="mut" style="font-size:12px;text-align:center">Tap an unlocked badge to use its colour in the game</div></div><p><button onclick="bStart()" style="min-width:140px;font-size:15px;font-weight:600;padding:9px 28px;border-radius:9px">Play</button></p></div>`;bpScroll();bpGrow()};
 /* Blitz is short and fast: at most 8 gaps and 200 characters. Longer items stay in BLITZ (ids are positions) but are never picked. */
 /* a lone sentence with more than 2 gaps gives too little to go on */
 const bShort=t=>(t.match(/\{/g)||[]).length<=(/[.!?:]["“”]?\s+[{A-ZÄÖÜ„]/.test(t)?8:2)&&t.replace(/\{([^|{}]*)\|([^{}]*)\}/g,(_,a,m)=>a+m.split('/')[0]).length<=200;
@@ -1527,7 +1528,16 @@ document.body.append(w,t);lvlSound(i<4?1:i<8?2:3);setTimeout(()=>{w.remove();t.r
 /* new badges light up on the Blitz menu only, never during a round */
 const bpSeen=v=>{try{const k='bpSeen:'+D.me;if(v!==undefined)localStorage.setItem(k,v);const s=localStorage.getItem(k);return s===null?null:+s}catch(e){return null}};
 function bpCelebrate(){const n=bpUnlocked(),seen=bpSeen();if(seen!==null&&n>seen)bqWave(n-1);bpSeen(n)}
-function bStart(){bz();if(bpSeen()===null)bpSeen(bpUnlocked());B={rid:Date.now(),skin:bpVars(),q:[],n:0,streak:0,max:0,res:[],iv:null,to:null,mode:'smart',recent:[]};bNext()}
+const bpShown=v=>{try{const k='bpXp:'+D.me;if(v!==undefined)localStorage.setItem(k,v);const s=localStorage.getItem(k);return s===null?null:+s}catch(e){return null}};
+/* on the Blitz menu: count the new XP into the track, then light up a new badge */
+function bpGrow(){const box=document.getElementById('bpw');if(!box)return;const to=bpTotal(),old=bpShown(),from=old===null?to:Math.min(old,to);
+const end=()=>{if(!box.isConnected)return;if(from<to){box.innerHTML=bpBar(to);bpScroll()}bpShown(to);bpCelebrate()};
+if(from===to)return end();
+const t=box.querySelector('.bpt'),fill=box.querySelector('.bpfill'),lab=box.querySelector('.bpx'),ms=matchMedia('(prefers-reduced-motion:reduce)').matches?0:1800;let t0=null;
+const step=now=>{if(!box.isConnected)return;if(t0===null)t0=now;const p=ms?Math.min(1,(now-t0)/ms):1,v=Math.round(from+(to-from)*(1-Math.pow(1-p,3)));
+fill.style.width=bpX(v)+'px';lab.textContent=v.toLocaleString()+' XP'+(p<1?' ▲':'');t.scrollLeft=Math.max(0,bpX(v)-t.clientWidth/2);p<1?requestAnimationFrame(step):setTimeout(end,250)};
+setTimeout(()=>requestAnimationFrame(step),350)}
+function bStart(){bz();if(bpSeen()===null)bpSeen(bpUnlocked());if(bpShown()===null)bpShown(bpTotal());B={rid:Date.now(),skin:bpVars(),q:[],n:0,streak:0,max:0,res:[],iv:null,to:null,mode:'smart',recent:[]};bNext()}
 function bNext(){if(!B)return;if(B.n>=B.q.length){if(B.mode==='smart')B.q.push(bPick());else{const nq=bQueue(),last=B.q[B.q.length-1];if(nq.length>1&&nq[0].i===last.i)nq.push(nq.shift());B.q=B.q.concat(nq)}}
 const it=B.q[B.n],tok=parse({text:it.t}),g=tok.filter(x=>typeof x==='object').length;
 B.cur={it,tok,g,total:(it.i>=KFROM?g*6+5:g*5+4)*1000,t0:Date.now(),done:false};
@@ -1555,9 +1565,8 @@ document.addEventListener('keydown',e=>{if(B&&B.cur&&B.cur.done&&!e.repeat&&(e.k
 function bqMiss(){const el=document.getElementById('bqx');if(!el||!B||!B.res.length)return;
 el.innerHTML=[...B.res[B.res.length-1].mistakes].sort((a,b)=>a.gap-b.gap).map(m=>`<li>${m.typed?`<s>${esc(m.given+m.typed)}</s>`:'<em>left empty</em>'}<span class="w">${esc(m.given)}<b>${esc(m.correct.slice(m.given.length))}</b></span>${m.why?`<small>${m.why}</small>`:''}</li>`).join('')}
 function bGo(){if(!B)return;clearTimeout(B.to);B.n++;bNext()}
-function bEnd(){if(!B)return;bz();const t=B.res.reduce((s,r)=>s+r.total,0),ok=B.res.reduce((s,r)=>s+r.ok,0),miss=B.res.flatMap(r=>r.mistakes);
-const gain=bpSum(D.attempts.filter(a=>a.user===D.me&&a.rid===B.rid));
-app.innerHTML=`<div class="card" style="text-align:center"><div class="big">${t?Math.round(ok/t*100):0}%</div><p><b>${ok}/${t}</b> gaps correct · ${B.res.length} item${B.res.length===1?'':'s'} · best streak 🔥 ${B.max}</p><p style="font-size:28px;font-weight:700;color:var(--acc)">+${gain} XP</p>${miss.length?'<p class="mut">Missed:</p><div>'+miss.map(xpl).join('')+'</div>':'<p class="mut">Flawless.</p>'}<p style="margin-top:20px"><button onclick="bStart()">Again</button> <button class="g" onclick="R.blitz()">Done</button></p></div>`;B=null}
+function bEnd(){if(!B)return;bz();const t=B.res.reduce((s,r)=>s+r.total,0),ok=B.res.reduce((s,r)=>s+r.ok,0);
+app.innerHTML=`<div class="card" style="max-width:420px;margin:48px auto;text-align:center;border-radius:16px;padding:36px 20px"><div class="big" style="font-size:72px">${t?Math.round(ok/t*100):0}%</div><p style="margin-top:24px"><button onclick="bStart()">Again</button> <button class="g" onclick="R.blitz()">Done</button></p></div>`;B=null}
 // ----- Präpositionen mode -----
 // [prep, code, text]  code: A/D/G = fixed case, WA/WD = two-way (Wohin?/Wo?), VA/VD = fixed with a verb. [prep] becomes a half-word gap when "Preposition + article" is on.
 const PG={A:['für','durch','gegen','ohne','um','bis'],D:['aus','bei','mit','nach','seit','von','zu','gegenüber','ab','außer'],W:['an','auf','hinter','in','neben','über','unter','vor','zwischen'],G:['wegen','trotz','während','statt','innerhalb','außerhalb']};
