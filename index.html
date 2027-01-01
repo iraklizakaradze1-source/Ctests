@@ -690,7 +690,7 @@ const TIPS=[
 <tr><td>3</td><td>6–7 letters</td><td>ein → einmal · nac → nachher</td></tr>
 <tr><td>4</td><td>8–9 letters</td><td>Kilo → Kilometer</td></tr>
 <tr><td>5</td><td>10–11 letters</td><td>Wohn → Wohnung… (check by counting)</td></tr></table>
-<p class="mut">A few texts (and the Blitz mini-texts) round the other way, so the word can be one letter shorter. If your best candidate is one letter off, check point 13.</p>`],
+<p class="mut">A few texts round the other way, so the word can be one letter shorter. If your best candidate is one letter off, check point 13.</p>`],
 ['2 · Capital letter or lowercase?',`<ul><li><b>Capital letter in the middle of a sentence</b> → a <b>noun</b> (or formal Sie / Ihr / Ihnen). Look at the article before it for gender and case, then think plural (-en, -e, -er, -n) and dative plural (+n).</li>
 <li><b>Lowercase</b> → verb, adjective, adverb or a function word (article, preposition, pronoun, conjunction).</li>
 <li>At the start of a sentence everything is capitalised, so ignore the capital there.</li></ul>`],
@@ -813,599 +813,237 @@ const TIPS=[
 <li>Check spelling: ß / ss, umlauts, double letters. Capitals do not matter in this app.</li>
 <li>Don't spend more than about 20 seconds on one gap. Come back to it.</li>
 <li>After checking, look at the red answers and ask which rule above you missed.</li></ul>`],
-['13 · When the text rounds up',`<p>Some texts (and the Blitz mini-texts) give half the letters rounded <b>up</b>. An odd-length word then shows one more letter than usual: <b>der</b> is <b>d|er</b> normally, but <b>de|r</b> here. The finder hides these words by default. Below are all odd-length words split that way, with the clue for each.</p>`+rupHtml()]
+['13 · When the text rounds up',`<p>Some texts give half the letters rounded <b>up</b>. An odd-length word then shows one more letter than usual: <b>der</b> is <b>d|er</b> normally, but <b>de|r</b> here. The finder hides these words by default. Below are all odd-length words split that way, with the clue for each.</p>`+rupHtml()]
 ];
 R.tips=function(){app.innerHTML=`<h1>💡 Hints &amp; Tricks</h1><div class="card"><h2>Which word fits these letters?</h2><input class="t" id="tp" placeholder="Letters given, e.g. a, d, au, ei…" value="${esc(tipQ)}" oninput="tipQ=this.value;tipDraw()" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="tabs">${[...'abdefghijkmnosuüvwz'].map(c=>`<button onclick="tipSet('${c}')">${c}</button>`).join('')}</div><div id="tres"></div></div>${TIPS.map(([t,h],i)=>`<details class="card"${i===0?' open':''}><summary>${t}</summary><div class="tipb">${h}</div></details>`).join('')}`;tipDraw()};
 // ===== BLITZ MODE =====
-// 'a' = Adjektivendungen (Nom/Akk/Dat/Gen), 'v' = Wortschatz/C-Test-Hälften
-const BLITZ=[
-['a',"Ich suche eine {billig|e} Wohnung in einer {ruhig|en} Gegend."],
-['a',"Gestern habe ich meine Tante besucht. Sie wohnt in einem {klein|en} Haus mit einem {groß|en} Garten."],
-['a',"Mein Bruder braucht ein neues Handy. Sein {alt|es} Gerät ist kaputt."],
-['a',"Der {alt|e} Mann gibt dem {klein|en} Kind einen {rot|en} Apfel."],
-['a',"Es ist kalt draußen. Heute trage ich meinen {neu|en} Mantel und meine {schwarz|en} Schuhe."],
-['a',"Zum Frühstück gibt es {frisch|es} Brot. Mit {kalt|er} Milch schmeckt es besonders gut."],
-['a',"Das ist Jonas. Er ist ein {gut|er} Freund von mir und hat ein {wunderbar|es} Auto."],
-['a',"Wir bleiben heute zu Hause. Wegen des {schlecht|en} Wetters fällt das Fest aus."],
-['a',"Sie geht zu einer Hochzeit. Dafür trägt sie ein {lang|es} Kleid und {hoch|e} Schuhe."],
-['a',"Ich bin neu in Deutschland. Ich kenne schon viele {nett|e} Leute in dieser {groß|en} Stadt."],
-['a',"Das Zimmer ist klein. Es hat ein {breit|es} Bett und einen {schmal|en} Schrank."],
-['a',"Im Unterricht ist heute Grammatik dran. Der Lehrer erklärt den {neu|en} Studenten die {schwierig|e} Regel."],
-['a',"Es hat die ganze Nacht geregnet. Trotz des {stark|en} Regens sind wir spazieren gegangen."],
-['a',"Ein {jung|er} Mann hat mir geholfen. Er hat mit meinem {schwer|en} Koffer die Treppe genommen."],
-['a',"Kennst du das {neu|e} Café? Es liegt neben dem {alt|en} Bahnhof."],
-['a',"Leider hat Max schlecht gelernt. Er hat keine {gut|en} Noten bekommen."],
-['a',"Wir haben tolle Ferien gehabt. Im {letzt|en} Sommer waren wir in einem {klein|en} Dorf am {groß|en} See."],
-['a',"Die Kinder sind im Garten. Sie spielen mit dem {neu|en} Ball und den {bunt|en} Spielzeugen."],
-['a',"Ich habe großen Durst. Ich möchte ein Glas {kalt|es} Wasser."],
-['a',"Schau mal dort drüben! Da steht eine {alt|e} Frau mit einem {schwer|en} Rucksack."],
-['a',"Ich kaufe einen Pullover. Welchen {rot|en} soll ich nehmen, den {blau|en} oder den {grün|en}?"],
-['a',"Meine Schwester ist sehr sportlich. Sie hat einen {nett|en} Trainer und eine {modern|e} Sporthalle."],
-['a',"Das Wetter ist schön. Der {warm|e} Sommer macht {glücklich|e} Menschen."],
-['a',"Heute ist ein wichtiger Tag. Mit meinem {best|en} Freund fahre ich in die {groß|e} Stadt."],
-['v',"Am Wochenende fahre ich zu meinen Eltern. Sie {woh|nen} auf dem {La|nd} und haben einen {gro|ßen} {Gar|ten}."],
-['v',"Mir geht es nicht gut. Ich habe seit {gest|ern} starke Kopfschmerzen und kann {nic|ht} arbeiten."],
-['v',"Die Universität bietet viele Kurse an. Man muss sich {rechtz|eitig} {anme|lden}, weil die {Plä|tze} begrenzt sind."],
-['v',"Mein Vater arbeitet als Ingenieur. Er {verd|ient} ein {gu|tes} Gehalt, {ab|er} hat wenig Freizeit."],
-['v',"Der Zug hat Verspätung. Die {Fahr|gäste} {müs|sen} auf dem {Bahn|steig/hof} warten."],
-['v',"Letzte Woche habe ich mich um einen {Praktiku|msplatz} {bew|orben}. Jetzt {war|te} ich auf eine {Ant|wort}."],
-['v',"Wir sind mit dem Bus gefahren. Die {Fa|hrt} {dau|erte} fast {ei|ne} Stunde."],
-['v',"Ich interessiere mich sehr für Kunst. Deshalb {ge|he} ich oft in {Mus|een} und {Gale|rien}."],
-['v',"Die Wohnung liegt im {zwei|ten} Stock. Leider gibt es {kei|nen} {Auf|zug}."],
-['v',"Im Winter ist es hier sehr kalt. Deshalb {tra|gen} die {Men|schen} {dic|ke} Jacken."],
-['a',"Wir besuchen morgen unsere Freunde. Der {klein|e} Sohn spielt schon Klavier."],
-['a',"Im Park ist viel los. Die {jung|en} Eltern schieben ihre Kinderwagen."],
-['a',"Ich liebe dieses Café. Das {gemütlich|e} Lokal hat guten Kuchen."],
-['a',"Am Bahnhof ist es voll. Der {nächst|e} Zug fährt erst in einer Stunde."],
-['a',"Meine Oma kocht gern. Die {frisch|e} Suppe riecht wunderbar."],
-['a',"Wir haben Besuch. Ein {alt|er} Freund meines Vaters ist gekommen."],
-['a',"Das Wetter ist schlecht. Heute gibt es kein {schön|es} Wetter."],
-['a',"Er hat eine Idee. Das ist wirklich eine {gut|e} Idee."],
-['a',"Sie sucht Arbeit. Ihre {neu|e} Chefin ist sehr freundlich."],
-['a',"Es klingelt an der Tür. Meine {best|e} Freundin steht davor."],
-['a',"In der Stadt gibt es Probleme. Leider sind keine {billig|en} Wohnungen mehr frei."],
-['a',"Er trinkt gern Tee. Heute trinkt er {heiß|en} Tee mit Zitrone."],
-['a',"Ich bestelle zum Essen Wasser. Ich nehme {kalt|es} Wasser ohne Gas."],
-['a',"Sie mag Musik. Sie hört gern {laut|e} Musik."],
-['a',"Im Supermarkt kaufe ich Eier. Ich kaufe immer {frisch|e} Eier."],
-['a',"Zum Geburtstag gab es Blumen. Ich habe {rot|e} Rosen bekommen."],
-['a',"Wir brauchen Brot. Ich hole {frisch|es} Brot beim Bäcker."],
-['a',"Ich war krank. Deshalb habe ich den {neu|en} Arzt angerufen."],
-['a',"Sie hat das Fenster geöffnet. Sie genießt die {frisch|e} Luft."],
-['a',"Wir lesen heute einen Text. Wir lesen den {schwierig|en} Text noch einmal."],
-['a',"Ich brauche ein Geschenk. Ich suche ein {schön|es} Buch für meine Mutter."],
-['a',"Mein Onkel hat Geld gespart. Er hat sich einen {schnell|en} Wagen gekauft."],
-['a',"Am Samstag war ich im Kino. Ich habe einen {lustig|en} Film gesehen."],
-['a',"Der Chef ruft an. Er hat keine {neu|en} Informationen."],
-['a',"Bitte lies das {ganz|e} Kapitel. Dann kannst du die {letzt|en} Aufgaben machen."],
-['a',"Ich wohne bei meiner Tante. Sie wohnt in einer {klein|en} Wohnung."],
-['a',"Das Kind spielt im Garten. Es spielt mit seinem {klein|en} Bruder."],
-['a',"Ich fahre jeden Tag zur Arbeit. Ich fahre mit dem {schnell|en} Zug."],
-['a',"Wir danken dir sehr. Wir danken dem {nett|en} Mann für seine Hilfe."],
-['a',"Ich trinke gern Kaffee. Ich trinke ihn mit {warm|er} Milch."],
-['a',"Der Salat schmeckt gut. Er ist mit {frisch|em} Gemüse gemacht."],
-['a',"Am Tisch sitzen die Gäste. Sie sprechen mit den {neu|en} Nachbarn."],
-['a',"Ich gehe früh ins Bett. Nach dem {lang|en} Arbeitstag bin ich sehr müde."],
-['a',"Ich bin gern unter Leuten. Mit {gut|en} Freunden macht alles mehr Spaß."],
-['a',"Sie ist umgezogen. Sie lebt seit Jahren in einem {fremd|en} Land."],
-['a',"Im Kino sind viele Plätze frei. Er sitzt in der {erst|en} Reihe."],
-['a',"Ich gehe nicht gern raus. Bei {schlecht|em} Wetter bleibe ich zu Hause."],
-['a',"Die Mutter wartet am Fenster. Sie wartet mit {groß|er} Geduld auf ihn."],
-['a',"Mein Opa war Tischler. Aus {alt|em} Holz hat er einen Tisch gebaut."],
-['a',"Mein Kollege ist neu hier. Er kommt aus einem {reich|en} Land und spricht vier Sprachen."],
-['a',"Ich habe ein Problem mit dem Computer. Von dem {nett|en} Verkäufer habe ich einen Tipp bekommen."],
-['a',"Wir sprechen über Max. Das ist der Name meines {best|en} Freundes."],
-['a',"Auf der Straße ist es gefährlich. Wegen des {dicht|en} Nebels fahren viele Autos langsam."],
-['a',"Die Preise sind gestiegen. Trotz der {hoh|en} Preise kaufen viele Leute dort ein."],
-['a',"Ich kenne die Familie gut. Das ist das Auto meiner {alt|en} Nachbarin."],
-['a',"Im Norden ist es sehr dunkel. Während des {lang|en} Winters bleiben viele Menschen drinnen."],
-['a',"Der Reporter schreibt über das Leben in der Stadt. Er erzählt von den Problemen {jung|er} Familien."],
-['a',"Wir machen einen Ausflug. Am Rand des {klein|en} Dorfes liegt ein See."],
-['a',"Ich schreibe eine E-Mail. Ich schreibe sie an meinen {alt|en} Lehrer."],
-['a',"Sie vermisst ihre Familie. Sie denkt oft an ihre {klein|e} Schwester."],
-['a',"Wir stehen an der Haltestelle. Wir warten auf den {nächst|en} Bus."],
-['a',"Sie hat einen neuen Job. Sie freut sich auf die {neu|e} Wohnung."],
-['a',"Der Nachbar hört Musik. Er ärgert sich über das {laut|e} Radio."],
-['a',"Am Wochenende gehe ich shoppen. Ich fahre heute in die {groß|e} Stadt."],
-['a',"Sie renoviert ihr Zimmer. Sie hängt das {neu|e} Bild an die {weiß|e} Wand."],
-['a',"Ich arbeite von morgens bis abends. Ohne meinen {gut|en} Computer kann ich nicht arbeiten."],
-['a',"Es gibt Kaffee im Büro. Für einen {klein|en} Kaffee brauche ich nur zwei Euro."],
-['a',"Im Zimmer ist es kühl. Durch das {offen|e} Fenster kommt frische Luft."],
-['a',"Der Bus ist voll. Sie steigt trotzdem in den {voll|en} Bus."],
-['a',"In der Schule ist viel los. Der {jung|e} Lehrer hilft den {fleißig|en} Schülern."],
-['a',"Wir haben uns verlaufen. Ein {freundlich|er} Mann hat uns den {kurz|en} Weg gezeigt."],
-['a',"Im Park sitzen viele Leute. Die {alt|e} Dame schenkt dem {klein|en} Mädchen eine {süß|e} Birne."],
-['a',"Es ist ruhig in der Bibliothek. Das {klein|e} Mädchen liest ein {dick|es} Buch."],
-['a',"Mein Bruder hat Glück gehabt. Mein {jünger|er} Bruder hat einen {neu|en} Job gefunden."],
-['a',"Sie hat bald Geburtstag. Ich schenke meiner {best|en} Freundin einen {klein|en} Blumenstrauß."],
-['a',"Wir sprechen über Kino. Hast du den {neu|en} Film mit dem {berühmt|en} Schauspieler gesehen?"],
-['a',"Wir sind umgezogen. Wir haben ein {groß|es} Zimmer in einem {alt|en} Haus gemietet."],
-['a',"Er geht zu einer Feier. Er trägt einen {schwarz|en} Anzug und eine {rot|e} Krawatte."],
-['a',"Im Restaurant ist die Karte lang. Ich möchte {frisch|en} Fisch und {gebraten|e} Kartoffeln."],
-['a',"Die Suppe kocht noch. Pass auf, die {heiß|e} Suppe verbrennt dir den Mund."],
-['a',"Das Zimmer ist zu klein. Ich suche ein {größer|es} Zimmer."],
-['a',"Das ist die Zugspitze. Sie ist der {höchst|e} Berg Deutschlands."],
-['a',"Alle haben stark gelernt. Er hat das {best|e} Ergebnis erreicht."],
-['a',"Im Winter ist es sehr kalt. Ich trage gern {warm|e} Socken und einen {dick|en} Schal."],
-['a',"Der Student schreibt eine Arbeit. Er braucht dringend {neu|e} Literatur zum Thema."],
-['v',"Ich lerne seit einem Jahr Deutsch. Die {Gramm|atik} finde ich {schwi|erig}, aber {intere|ssant}."],
-['v',"Mein Zug fährt um acht Uhr ab. Ich muss {rechtz|eitig} am {Bahn|hof} {se|in}."],
-['v',"Heute ist das Wetter schön. Die {Son|ne} {sch|eint} und es {we|ht} ein {leic|hter} Wind."],
-['v',"Am Montag beginnt der Kurs. Alle {Teil|nehmer} {müs|sen} {pünk|tlich} kommen."],
-['v',"Ich habe Hunger. Im {Kühlsc|hrank} {fin|de} ich nur {ei|n} Stück Käse."],
-['v',"Meine Schwester studiert Medizin. Sie {möc|hte} später {Ärz|tin} {wer|den}."],
-['v',"Die Prüfung war sehr schwer. Viele {Stud|enten} haben sie {nic|ht} {besta|nden}."],
-['v',"Ich suche eine neue Wohnung. Die {Mi|ete} darf nicht zu {ho|ch} sein, und sie soll {zent|ral} {lie|gen}."],
-['v',"Im Büro gibt es viel Arbeit. Mein {Kol|lege} {ha|t} gestern {Übers|tunden} {gem|acht}."],
-['v',"Wir gehen heute Abend essen. Hast du {Lu|st} auf {italien|isches} Essen?"],
-['v',"Mir ist kalt. Ich glaube, ich {bek|omme} eine {Erkäl|tung}."],
-['v',"Morgen schreibe ich einen Test. Deshalb {mu|ss} ich heute {Voka|beln} {ler|nen}."],
-['v',"Das Kind ist krank. Die {Mut|ter} bleibt {heu|te} zu {Ha|use}."],
-['v',"Wir fliegen im Sommer nach Spanien. Den {Url|aub} haben wir schon {gebu|cht}."],
-['v',"Das Konzert war toll. Es waren {vie|le} {Zuh|örer} da."],
-['v',"Ich brauche ein neues Fahrrad. Mein altes ist {lei|der} {kap|utt}."],
-['v',"Die Bibliothek hat lange geöffnet. Man kann dort {Bü|cher} {ausle|ihen} und in {Ru|he} {arb|eiten}."],
-['v',"Bei der Bank habe ich ein Konto eröffnet. Dafür {mus|ste} ich meinen {Pa|ss} {zei|gen}."],
-['v',"Mein Nachbar ist sehr hilfsbereit. Er {hi|lft} mir oft beim {Einka|ufen} und {tr|ägt} die {Tasc|hen}."],
-['v',"Im Herbst werden die Tage kürzer. Die {Blä|tter} {wer|den} gelb und {fal|len} von den {Bäu|men}."],
-['v',"Ich möchte ein Praktikum machen. Dafür muss ich eine {Bewer|bung} {schr|eiben}."],
-['v',"Wir haben nächste Woche Ferien. Die {Kin|der} {fre|uen} sich schon {dar|auf}."],
-['v',"Der Arzt hat mir Tabletten gegeben. Ich {so|ll} sie {dre|imal} {tägl|ich} {ne|hmen}."],
-['v',"Mein Handy ist leer. Hast du ein {Lade|gerät} für mich?"],
-['v',"Die Stadt ist bekannt für ihre Altstadt. Jedes Jahr {kom|men} viele {Touri|sten}."],
-['a',"Ich habe einen {neu|en} Computer gekauft."],
-['a',"Das ist ein {gut|er} Freund von mir."],
-['a',"Sie trägt ein {schön|es} Kleid."],
-['a',"Wir wohnen in einer {klein|en} Stadt."],
-['a',"Er schenkt seiner {nett|en} Mutter Blumen."],
-['a',"Die {jung|e} Frau liest ein Buch."],
-['a',"Ich kenne den {neu|en} Lehrer noch nicht."],
-['a',"Das {klein|e} Mädchen spielt im Garten."],
-['a',"Mit meinem {alt|en} Fahrrad fahre ich zur Arbeit."],
-['a',"Sie hat eine {lang|e} Reise gemacht."],
-['a',"Wir sehen einen {spannend|en} Film."],
-['a',"Das ist ein {schnell|es} Auto."],
-['a',"Ich trinke gern {kalt|en} Tee."],
-['a',"Zum Mittagessen gibt es {warm|e} Suppe."],
-['a',"Sie mag {frisch|e} Brötchen."],
-['a',"Wegen des {schlecht|en} Wetters bleiben wir zu Hause."],
-['a',"Trotz der {groß|en} Hitze arbeitet er draußen."],
-['a',"Der Lehrer erklärt den {schwierig|en} Text."],
-['a',"Die {neu|en} Schüler sind sehr freundlich."],
-['a',"Ich habe zwei {klein|e} Brüder."],
-['a',"Das Zimmer hat ein {groß|es} Fenster."],
-['a',"Er wohnt in einem {modern|en} Haus."],
-['a',"Sie arbeitet bei einer {bekannt|en} Firma."],
-['a',"Ich lese ein {interessant|es} Buch."],
-['a',"Der {freundlich|e} Verkäufer hilft uns."],
-['a',"Wir haben ein {gemütlich|es} Café gefunden."],
-['a',"Das ist die Wohnung meiner {best|en} Freundin."],
-['a',"Er hat keine {gut|e} Idee."],
-['a',"Ich brauche einen {warm|en} Pullover."],
-['a',"Die {alt|en} Leute sitzen im Park."],
-['a',"In der {nächst|en} Woche habe ich eine Prüfung."],
-['a',"Er ist ein {fleißig|er} Student."],
-['a',"Sie kauft eine {rot|e} Tasche."],
-['a',"Mit {frisch|em} Obst bleibt man gesund."],
-['a',"Bei {schlecht|em} Wetter gehen wir nicht raus."],
-['a',"Ich suche ein {günstig|es} Hotel."],
-['a',"Der Hund gehört dem {nett|en} Nachbarn."],
-['a',"Das {neu|e} Handy ist sehr praktisch."],
-['a',"Er fährt mit dem {schnell|en} Zug nach Berlin."],
-['a',"Ich habe heute {kalt|e} Hände."],
-['a',"Sie hat {lang|e} Haare und {blau|e} Augen."],
-['a',"Es war ein {lang|er} Tag."],
-['a',"Das ist das Haus meines {alt|en} Onkels."],
-['a',"Ich schreibe meiner {lieb|en} Oma einen Brief."],
-['a',"Wir brauchen einen {groß|en} Tisch."],
-['a',"Die Maus ist ein {klein|es} Tier."],
-['a',"Er hat ein {schwer|es} Problem."],
-['a',"Ich esse gern {gesund|es} Essen."],
-['a',"Der Lehrer gibt dem {fleißig|en} Schüler ein Lob."],
-['a',"Wir wohnen in einem {ruhig|en} Dorf."],
-['a',"Das ist eine {wichtig|e} Information."],
-['a',"Sie trägt keine {schwer|en} Taschen."],
-['a',"Während der {lang|en} Pause essen wir."],
-['a',"Statt eines {klein|en} Autos kauft er ein Fahrrad."],
-['v',"Am Wochenende habe ich frei. Ich {möc|hte} mit meinen {Freu|nden} einen {Aus|flug} {mac|hen}."],
-['v',"Das Wetter ist heute schlecht. Es {reg|net} und der {Wi|nd} {we|ht} sehr {st|ark}."],
-['v',"Ich lerne Deutsch seit zwei Jahren. Die {Gram|matik} finde ich noch {schw|ierig}."],
-['v',"Mein Zimmer ist zu klein. Ich {bra|uche} mehr {Pl|atz} für meine {Büc|her}."],
-['v',"Die Prüfung beginnt um neun Uhr. Bitte {kom|men} Sie {pünk|tlich} und {bri|ngen} Sie einen {St|ift} mit."],
-['v',"Im Sommer fahren wir ans Meer. Wir {schw|immen} jeden {T|ag} und {lie|gen} in der {So|nne}."],
-['v',"Er hat sein Fahrrad verloren. Jetzt {mu|ss} er zu {F|uß} {ge|hen}."],
-['v',"Ich habe Hunger. Gibt es hier ein {Resta|urant} in der {Nä|he}?"],
-['v',"Meine Mutter ist Lehrerin. Sie {unterr|ichtet} {Mathe|matik} an einer {Sch|ule}."],
-['v',"Der Film war sehr lang. Am {En|de} waren alle {mü|de}."],
-['v',"Wir suchen eine neue Wohnung. Die {Mi|ete} darf nicht zu {ho|ch} {se|in}."],
-['v',"Im Krankenhaus arbeiten viele Menschen. Die {Ärz|tin} {unter|sucht} den {Pati|enten}."],
-['v',"Ich muss morgen früh aufstehen. Deshalb {ste|lle} ich den {Wec|ker} auf sechs {U|hr}."],
-['v',"Das Paket ist endlich angekommen. Ich {öf|fne} es {sof|ort} und {fr|eue} mich."],
-['v',"Der Bus hat Verspätung. Wir {müs|sen} leider {zwa|nzig} Minuten {war|ten}."],
-['v',"Viele Studenten wohnen in einer WG. Das ist {bill|iger} und man hat {Gesell|schaft}."],
-['v',"Gestern war ich im Supermarkt. Ich habe {Gem|üse}, {Ob|st} und {Kä|se} {gek|auft}."],
-['v',"Mein Opa erzählt gern Geschichten. Wir {hö|ren} ihm {ge|rne} {z|u}."],
-['v',"Die Universität hat viele Fakultäten. Man kann {Med|izin}, {Ju|ra} oder {Infor|matik} {stud|ieren}."],
-['v',"Ich bin müde. Letzte Nacht habe ich {schl|echt} {gesch|lafen}."],
-['v',"Der Zug fährt gleich ab. Wir {müs|sen} uns {bee|ilen}."],
-['v',"Das Konzert war ausverkauft. Leider {bek|amen} wir keine {Kar|ten} {me|hr}."],
-['v',"Im Winter schneit es oft. Die {Kin|der} {ba|uen} einen {Schne|emann}."],
-['v',"Unsere Firma sucht neue Mitarbeiter. Bitte {schi|cken} Sie Ihre {Bewe|rbung} per {Po|st}."],
-['v',"Ich habe einen Termin beim Zahnarzt. Er {dau|ert} etwa eine {Stu|nde}."],
-['v',"Mein Bruder spielt gern Fußball. Er {trai|niert} dreimal pro {Wo|che}."],
-['v',"Die Straße ist gesperrt. Autofahrer {müs|sen} eine {Umle|itung} {neh|men}."],
-['v',"Wir haben die Wohnung besichtigt. Der {Verm|ieter} war sehr {freun|dlich}."],
-['v',"Sie lernt für den Test. Sie {wiede|rholt} die {Voka|beln} jeden {Ab|end}."],
-['v',"Es gibt viele Möglichkeiten, Deutsch zu lernen. Man kann einen {Ku|rs} {besu|chen} oder {Fi|lme} {ansc|hauen}."],
-['a',"Ich habe gestern einen {interessant|en} Mann kennengelernt."],
-['a',"Das ist ein {kompliziert|es} Thema."],
-['a',"Sie wohnt in einer {schön|en} Altbauwohnung."],
-['a',"Wir haben ein {gemütlich|es} Zimmer gebucht."],
-['a',"Der {höflich|e} Kellner bringt die {heiß|e} Suppe."],
-['a',"Ich spreche gern mit der {neu|en} Kollegin."],
-['a',"Das Buch gehört dem {klein|en} Jungen."],
-['a',"Die {klug|e} Studentin hat die Prüfung bestanden."],
-['a',"Er kauft sich ein {teur|es} Auto."],
-['a',"Im Sommer essen wir gern {italienisch|es} Eis."],
-['a',"Sie trinkt jeden Morgen {stark|en} Kaffee."],
-['a',"Im {klein|en} Zimmer steht nur ein Bett."],
-['a',"Ich brauche eine {neu|e} Brille."],
-['a',"Das ist der Mantel meines {älter|en} Bruders."],
-['a',"Mit {laut|er} Stimme rief er nach seinem Hund."],
-['a',"Ich lese gern {spannend|e} Krimis."],
-['a',"Meine Schwester hat {braun|e} Augen."],
-['a',"Der {kalt|e} Wind weht über die {leer|e} Straße."],
-['a',"Hast du den {neu|en} Chef schon getroffen?"],
-['a',"Sie hat zwei {süß|e} Katzen."],
-['a',"Wir wohnen in einer {laut|en} Straße."],
-['a',"Das {groß|e} Gebäude dort ist die Schule."],
-['a',"Er schreibt mit einem {schwarz|en} Stift."],
-['a',"Meine {jünger|e} Schwester studiert in Wien."],
-['a',"Wir treffen uns bei meiner {nett|en} Tante."],
-['a',"Das Kind hat ein {neu|es} Fahrrad bekommen."],
-['a',"Gib mir bitte das {rot|e} Heft."],
-['a',"Ich suche einen {ruhig|en} Platz zum Lernen."],
-['a',"Die Kinder lieben {lustig|e} Geschichten."],
-['a',"Ich trage heute meine {bequem|en} Schuhe."],
-['a',"Er wohnt in einem {hell|en} Zimmer."],
-['a',"Sie hat einen {gut|en} Job gefunden."],
-['a',"Bei {heiß|em} Wetter trinke ich viel Wasser."],
-['a',"Nach dem {anstrengend|en} Tag gehe ich früh schlafen."],
-['a',"Das war ein {wunderbar|er} Tag."],
-['a',"Sie sucht eine {preiswert|e} Wohnung."],
-['a',"Der Lehrer lobt die {fleißig|en} Schüler."],
-['a',"Wir haben ein {lecker|es} Essen gekocht."],
-['a',"Mein Vater fährt einen {alt|en} Wagen."],
-['a',"Er ist ein {bekannt|er} Schauspieler."],
-['a',"Hast du das {neu|e} Spiel gekauft?"],
-['a',"Der {ander|e} Weg ist kürzer."],
-['a',"Ich gebe der {klein|en} Katze etwas Milch."],
-['a',"Die Katze schläft auf dem {weich|en} Sofa."],
-['a',"Mit {frisch|en} Kräutern schmeckt die Suppe besser."],
-['a',"Trotz des {kalt|en} Wassers sind sie geschwommen."],
-['a',"Wegen des {defekt|en} Autos kam er zu spät."],
-['a',"Der Preis des {neu|en} Handys ist hoch."],
-['a',"Das ist die Idee eines {klug|en} Kindes."],
-['a',"Das Zimmer meiner {klein|en} Tochter ist gelb."],
-['a',"Die Eltern der {krank|en} Kinder sind besorgt."],
-['a',"Er hat kein {eigen|es} Auto."],
-['a',"Ich habe leider keine {frei|e} Zeit."],
-['a',"Wir brauchen keine {neu|en} Stühle."],
-['a',"Sie trägt einen {lang|en} Mantel."],
-['a',"Dieser {alt|e} Film gefällt mir sehr."],
-['a',"Ich mag diesen {süß|en} Tee nicht."],
-['a',"Gefällt dir dieses {klein|e} Haus?"],
-['a',"Ich habe heute einen {anstrengend|en} Tag gehabt."],
-['a',"Er hört gern {klassisch|e} Musik."],
-['a',"Ich trinke gern {kalt|e} Milch."],
-['a',"Wir fahren mit dem {neu|en} Auto nach Hamburg."],
-['a',"Die {freundlich|e} Frau an der Kasse lächelt."],
-['a',"Das {klein|e} Restaurant ist immer voll."],
-['a',"Ich schenke meinem {best|en} Freund ein Buch."],
-['a',"Sie sitzt neben einer {alt|en} Dame."],
-['a',"Wir sprechen über den {neu|en} Film."],
-['a',"Ich warte auf die {nächst|e} U-Bahn."],
-['a',"Das ist ein {schwierig|es} Wort."],
-['a',"Sie hat ein {rot|es} Auto."],
-['a',"Er trägt einen {blau|en} Anzug."],
-['a',"Mein {älter|er} Bruder wohnt in Köln."],
-['a',"Ihre {klein|e} Tochter geht schon zur Schule."],
-['a',"Unser {neu|er} Nachbar ist Arzt."],
-['a',"Dein {gut|er} Rat hat mir geholfen."],
-['a',"Euer {groß|er} Garten ist wunderschön."],
-['a',"Ich liebe eure {klein|e} Wohnung."],
-['a',"Sie hilft ihrem {alt|en} Vater im Garten."],
-['a',"Er telefoniert mit seiner {krank|en} Mutter."],
-['a',"Wir danken unseren {nett|en} Gästen."],
-['a',"Das sind meine {neu|en} Freunde."],
-['a',"Wo sind deine {schwarz|en} Schuhe?"],
-['a',"Er hat sein {alt|es} Fahrrad verkauft."],
-['a',"Ich habe mein {neu|es} Handy verloren."],
-['a',"Sein {schnell|es} Auto ist sehr teuer."],
-['a',"Das ist ihr {neu|es} Zuhause."],
-['a',"Ich besuche meine {alt|e} Lehrerin."],
-['a',"Wir feiern das Fest im {groß|en} Saal."],
-['a',"Er sitzt am {offen|en} Fenster."],
-['a',"Das ist das Haus des {alt|en} Mannes."],
-['a',"Die Farbe des {neu|en} Autos gefällt mir."],
-['a',"Der Name der {jung|en} Lehrerin ist Frau Meyer."],
-['a',"Die Hobbys der {jung|en} Leute sind verschieden."],
-['a',"Am Ende des {lang|en} Films haben alle geklatscht."],
-['a',"Während des {kurz|en} Urlaubs hat es nur geregnet."],
-['a',"Trotz der {schlecht|en} Noten ist sie nicht traurig."],
-['a',"Wegen des {dicht|en} Verkehrs komme ich später."],
-['a',"Innerhalb der {nächst|en} Tage melde ich mich."],
-['a',"Statt des {alt|en} Sofas kaufen wir ein neues."],
-['a',"Ich helfe dem {alt|en} Mann über die Straße."],
-['a',"Sie gibt der {jung|en} Frau die Schlüssel."],
-['a',"Wir fahren mit den {klein|en} Kindern ins Schwimmbad."],
-['a',"Er erzählt den {klein|en} Kindern eine Geschichte."],
-['a',"Ich gratuliere meiner {best|en} Freundin zum Geburtstag."],
-['a',"Das Kind spielt mit dem {rot|en} Ball."],
-['a',"Nach der {lang|en} Reise waren alle müde."],
-['a',"Seit dem {schlecht|en} Wetter sind alle erkältet."],
-['a',"Aus dem {alt|en} Haus kommt Musik."],
-['a',"Bei dem {heiß|en} Wetter schwitzen alle."],
-['a',"Von seinem {klein|en} Gehalt kann er nicht leben."],
-['a',"Zu meinem {groß|en} Glück war niemand verletzt."],
-['a',"Gegenüber dem {neu|en} Bahnhof gibt es ein Hotel."],
-['a',"Ich trinke den {heiß|en} Tee sofort."],
-['a',"Er liest das {dick|e} Buch zu Ende."],
-['a',"Sie kauft die {frisch|en} Brötchen beim Bäcker."],
-['a',"Wir besuchen unsere {alt|en} Großeltern."],
-['a',"Er hat seinen {klein|en} Bruder abgeholt."],
-['a',"Ich nehme das {klein|e} Zimmer."],
-['a',"Für meine {krank|e} Mutter koche ich Suppe."],
-['a',"Ohne seinen {alt|en} Hund geht er nie spazieren."],
-['a',"Durch das {offen|e} Tor kamen viele Leute."],
-['a',"Gegen den {stark|en} Wind kann man kaum fahren."],
-['a',"Um die {groß|e} Ecke gibt es einen Supermarkt."],
-['a',"Der {klein|e} Hund bellt laut."],
-['a',"Das {schön|e} Wetter hält nicht lange."],
-['a',"Die {neu|en} Nachbarn sind sehr leise."],
-['a',"Der {nett|e} Taxifahrer hat mir geholfen."],
-['a',"Das {alt|e} Haus am See gehört meiner Oma."],
-['a',"Die {rot|e} Jacke steht dir gut."],
-['a',"Der {blau|e} Himmel ist wolkenlos."],
-['a',"Die {fleißig|en} Studenten lernen in der Bibliothek."],
-['a',"Ich esse gern {frisch|es} Gemüse."],
-['a',"Sie hat {lang|es} Haar."],
-['a',"Heute gibt es {gebraten|en} Fisch."],
-['a',"Wir brauchen {warm|e} Kleidung."],
-['a',"Er trinkt gern {kalt|es} Bier."],
-['a',"Ich liebe {alt|e} Filme."],
-['a',"Sie kocht {lecker|es} Essen."],
-['a',"Das ist {echt|er} Käse."],
-['a',"Er hat {groß|en} Hunger."],
-['a',"Es gibt {schlecht|e} Nachrichten."],
-['a',"Wir hatten {schön|es} Wetter."],
-['a',"Ich brauche {frisch|e} Luft."],
-['a',"Sie trägt {rot|e} Schuhe."],
-['v',"Ich habe heute frei. Deshalb {ble|ibe} ich zu {Hau|se} und {le|se} ein Buch."],
-['v',"Mein Computer ist kaputt. Ich {mu|ss} ihn zur {Repar|atur} {brin|gen}."],
-['v',"Es ist schon spät. Die {Gesch|äfte} haben {bere|its} {geschl|ossen}."],
-['v',"Wir planen eine Reise. Im {Som|mer} {fah|ren} wir nach {Ital|ien}."],
-['v',"Ich habe Kopfschmerzen. Ich {neh|me} eine {Tabl|ette} und {le|ge} mich ins Bett."],
-['v',"Das Essen im Restaurant war gut. Der {Kell|ner} war {freun|dlich} und die {Porti|onen} waren {gr|oß}."],
-['v',"Heute Abend kommen Gäste. Ich {mu|ss} noch {einka|ufen} und {koc|hen}."],
-['v',"Der Unterricht beginnt um acht. Die {Stude|nten} {war|ten} schon vor dem {Klassen|zimmer}."],
-['v',"Ich suche meinen Schlüssel. Ich {ha|be} ihn {über|all} {gesu|cht}, aber nicht {gefu|nden}."],
-['v',"Meine Großeltern leben auf dem Land. Sie {hab|en} einen {Bauer|nhof} mit vielen {Tie|ren}."],
-['v',"Im Herbst gehen wir wandern. Die {Ber|ge} sind dann {beson|ders} {sch|ön}."],
-['v',"Der Chef hat eine Besprechung. Alle {Mitarb|eiter} {müs|sen} {teiln|ehmen}."],
-['v',"Mein Bruder lernt Gitarre. Er übt {jed|en} Tag eine {Stu|nde}."],
-['v',"Ich möchte Geld sparen. Deshalb {kau|fe} ich {kei|ne} {teu|ren} Sachen."],
-['v',"Das Wetter wird besser. Morgen {sche|int} wieder die {Son|ne} und es wird {wa|rm}."],
-['v',"Wir haben einen neuen Fernseher. Das {Bi|ld} ist {se|hr} {sch|arf}."],
-['v',"Die Ausstellung ist sehr beliebt. Jeden Tag {kom|men} {Hund|erte} {Besu|cher}."],
-['v',"Ich muss zum Arzt. Mein {Ter|min} ist {mor|gen} um zehn Uhr."],
-['v',"Sie arbeitet im Ausland. Ihre {Fami|lie} {verm|isst} sie {se|hr}."],
-['v',"Die Straße ist glatt. Bitte {fah|ren} Sie {lang|sam} und {vorsi|chtig}."],
-['v',"Mein Handy klingelt. Eine {unbek|annte} {Num|mer} {ru|ft} an."],
-['v',"Ich habe Durst. Hast du etwas zu {trin|ken} {dab|ei}?"],
-['v',"Wir feiern Geburtstag. Meine {Mut|ter} {bac|kt} einen {Kuc|hen}."],
-['v',"Er ist Fußballfan. Jedes {Woche|nende} {ge|ht} er ins {Stad|ion}."],
-['v',"Das Hotel liegt am Strand. Von unserem {Zim|mer} {seh|en} wir das {Me|er}."],
-['v',"Sie hat heute Geburtstag. Ich {sche|nke} ihr {Blu|men} und eine {Kar|te}."],
-['v',"Ich lerne für die Prüfung. Die {Aufg|aben} sind {schwi|erig}, aber {mach|bar}."],
-['v',"Das Kind weint. Es hat sich das {Kn|ie} {verl|etzt}."],
-['v',"Wir brauchen einen neuen Schrank. Der {al|te} ist zu {kle|in} und {kap|utt}."],
-['v',"In der Mensa ist viel los. Die {Stude|nten} {ste|hen} {Schl|ange}."],
-['v',"Mein Onkel ist Busfahrer. Er {begi|nnt} seine {Arb|eit} {fr|üh} am Morgen."],
-['v',"Die Pizza ist fertig. Sie {rie|cht} {wunde|rbar} und {schm|eckt} {lec|ker}."],
-['v',"Ich habe einen Termin verpasst. Der {Verk|ehr} war {schrec|klich} und ich kam zu {sp|ät}."],
-['v',"Im Garten blühen die Blumen. Der {Früh|ling} ist {endl|ich} {geko|mmen}."],
-['v',"Sie spricht fünf Sprachen. Das {fin|de} ich {beeindr|uckend}."],
-['v',"Wir haben einen Ausflug gemacht. Am {Abe|nd} waren alle {mü|de} und {glück|lich}."],
-['v',"Die Bank öffnet um neun. Man {brau|cht} einen {Ausw|eis} für die {Anmel|dung}."],
-['v',"Ich habe meine Brille vergessen. Ohne sie kann ich die {Schr|ift} nicht {les|en}."],
-['v',"Der Zug nach München fährt gleich. Die {Reise|nden} {stei|gen} {schn|ell} ein."],
-['v',"Meine Katze ist krank. Ich {bri|nge} sie zum {Tier|arzt}."],
-['v',"Am Montag fängt die Arbeit wieder an. Ich {fre|ue} mich {nic|ht} {dar|auf}."],
-['v',"Das Zimmer ist sehr dunkel. Bitte {scha|lte} das {Lic|ht} ein."],
-['v',"Unsere Nachbarn sind im Urlaub. Wir {gie|ßen} ihre {Blu|men} und {lee|ren} den {Briefk|asten}."],
-['v',"Heute ist es sehr windig. Die {Wäs|che} {troc|knet} {schn|ell}."],
-['v',"Der Lehrer erklärt die Aufgabe. Die {Schü|ler} {hör|en} {aufme|rksam} zu."],
-['v',"Wir müssen sparen. Ein {neu|es} Auto können wir uns {nic|ht} {leis|ten}."],
-['v',"Der Film beginnt gleich. Die {Zusch|auer} {set|zen} sich {lei|se} hin."],
-['v',"Ich habe einen neuen Job. Die {Koll|egen} sind {ne|tt} und die {Arb|eit} macht {Sp|aß}."],
-['v',"Es klopft an der Tür. Der {Brieft|räger} {bri|ngt} ein {Pak|et}."],
-['v',"Mein Auto springt nicht an. Ich {ru|fe} die {Werks|tatt} an."],
-['v',"Das Museum ist montags geschlossen. Am {Dien|stag} {öff|net} es {wie|der}."],
-['v',"Meine Freundin wohnt in Berlin. Wir {telefo|nieren} {jed|en} {Sonn|tag}."],
-['v',"Die Suppe ist zu salzig. Du hast zu {vi|el} {Sa|lz} {geno|mmen}."],
-['v',"Der Student schreibt eine Hausarbeit. Er {brau|cht} noch {me|hr} {Liter|atur}."],
-['v',"Wir haben Gäste aus Spanien. Sie {spre|chen} {lei|der} kein {Deut|sch}."],
-['v',"Im Kühlschrank ist nichts mehr. Ich {ge|he} {gle|ich} {einka|ufen}."],
-['v',"Mein Fahrrad hat einen Platten. Ich {mu|ss} es {repar|ieren} {las|sen}."],
-['v',"Die Sonne geht unter. Der {Him|mel} {fär|bt} sich rot."],
-['v',"Am Abend gehen wir tanzen. Die {Mus|ik} ist {la|ut} und die {Stim|mung} {großa|rtig}."],
-['v',"Er hat viel Stress. Er {schl|äft} {schl|echt} und {is|st} {unrege|lmäßig}."],
-['v',"Die Kinder sind müde. Sie {geh|en} {fr|üh} ins {Be|tt}."],
-['v',"Ich suche einen Kindergarten. Die {Betre|uung} ist {teu|er}, aber {wich|tig}."],
-['v',"Das Telefon ist kaputt. Wir {brau|chen} ein {neu|es} {Ger|ät}."],
-['v',"Meine Tante ist Krankenschwester. Sie {arbe|itet} oft {nac|hts} im {Kranke|nhaus}."],
-['v',"Der Park ist sehr schön. Viele {Mens|chen} {mac|hen} dort {Spo|rt}."],
-['v',"Das Konzert fällt aus. Der {Sän|ger} ist {lei|der} {kra|nk}."],
-['v',"Ich habe Zahnschmerzen. Ich {verei|nbare} einen {Ter|min} beim {Zahn|arzt}."],
-['v',"Wir bauen ein Haus. Die {Arbe|iter} {kom|men} {mor|gen} {fr|üh}."],
-['v',"Das Schwimmbad ist heute voll. Viele {Kin|der} {geni|eßen} die {Fer|ien}."],
-['v',"Sie studiert Biologie. Im {Lab|or} {mac|ht} sie {intere|ssante} {Vers|uche}."],
-['v',"Der Hund bellt laut. Er {möc|hte} {spazi|eren} {geh|en}."],
-['v',"Ich koche gern. Heute {gi|bt} es {Nud|eln} mit {Tomate|nsoße}."],
-['v',"Das Hotelzimmer ist teuer. Das {Frühs|tück} ist {lei|der} nicht {inbegr|iffen}."],
-['v',"Er hat die Prüfung bestanden. Seine {Elt|ern} sind sehr {sto|lz} auf ihn."],
-['v',"Im Bus ist es eng. Viele {Fahrg|äste} {müs|sen} {ste|hen}."],
-['v',"Ich wohne im dritten Stock. Der {Auf|zug} ist {lei|der} {kap|utt}."],
-['v',"Im Büro ist es kalt. Bitte {schl|ieße} das {Fens|ter}, {bev|or} du gehst."],
-['v',"Ich habe meine Hausaufgaben gemacht. Jetzt {möc|hte} ich {ferns|ehen}."],
-['v',"Wir gehen morgen ins Theater. Die {Kar|ten} habe ich {sch|on} {geka|uft}."],
-['v',"Mein Mitbewohner kocht schlecht. Deshalb {es|se} ich oft {alle|ine} in der {Men|sa}."],
-['v',"Der Winter war lang. Endlich {kom|mt} der {Früh|ling} mit {war|mem} Wetter."],
-['v',"Sie hat einen Unfall gehabt. Zum {Glü|ck} ist nichts {Schli|mmes} {pass|iert}."],
-['v',"Das Dokument ist wichtig. Bitte {untersc|hreiben} Sie {hi|er} {unt|en}."],
-['v',"Ich fahre morgen nach Wien. Die {Fahrk|arte} {kos|tet} vierzig {Eu|ro}."],
-['v',"Der Kuchen schmeckt toll. Kannst du mir das {Rez|ept} {geb|en}?"],
-['v',"Mein Freund hat ein Problem. Er {fin|det} keine {Wohn|ung} in der {Sta|dt}."],
-['v',"Die Vorlesung dauert zwei Stunden. Am {En|de} gibt es {Ze|it} für {Fra|gen}."],
-['v',"Meine Eltern rufen jeden Sonntag an. Sie {möch|ten} wissen, wie es mir {ge|ht}."],
-['v',"Heute ist Feiertag. Alle {Gesch|äfte} sind {geschl|ossen} und die {Stra|ßen} {le|er}."],
-['v',"Er verdient wenig Geld. Er {arbe|itet} nur {halb|tags} in einem {Gesc|häft}."],
-['v',"Sie liebt Tiere. Zu {Hau|se} hat sie zwei {Hun|de} und eine {Kat|ze}."],
-['v',"Das Wochenende war entspannend. Wir {hab|en} lange {gesch|lafen} und {sp|ät} gefrühstückt."],
-['v',"Der Spielplatz ist neu. Die {Kin|der} {ruts|chen} und {schau|keln} den ganzen Tag."],
-['v',"Meine Wohnung ist zu laut. Ich {möc|hte} {umzi|ehen}."],
-['v',"Im Zug ist kein Platz frei. Ich {mu|ss} leider {ste|hen}."],
-['v',"Er lernt Autofahren. Die {Prüf|ung} ist {näch|ste} {Woc|he}."],
-['v',"Die Lieferung ist verspätet. Das {Pak|et} {kom|mt} erst {mor|gen}."],
-['v',"Wir haben ein Picknick gemacht. Das {Wet|ter} war {ide|al} und die {Stim|mung} {sup|er}."],
-['v',"Ich habe neue Schuhe gekauft. Sie {pas|sen} {perf|ekt} und sind sehr {beq|uem}."],
-['v',"Mein Lehrer ist streng. Er {verl|angt} {pünkt|liche} {Abg|abe} der Hausarbeiten."],
-['v',"Die Party war lustig. Wir {tanz|ten} bis {Mitter|nacht} und {lach|ten} viel."],
-['v',"Das Auto ist zu teuer. Wir {suc|hen} ein {günsti|geres} {Mod|ell}."],
-['v',"Im Winter fahren wir Ski. Die {Pis|ten} sind {perf|ekt} {präpa|riert}."],
-['v',"Meine Nachbarin ist sehr nett. Sie {bri|ngt} mir oft {selbstge|backenen} Kuchen."],
-['v',"Er hat Fieber. Der {Ar|zt} {empfi|ehlt} ihm {Bett|ruhe}."],
-['v',"Ich gehe jeden Morgen joggen. Das {mac|ht} mich {ges|und} und {glück|lich}."],
-['v',"Die Stadt ist sehr alt. Im {Zent|rum} gibt es viele {histor|ische} {Gebä|ude}."],
-['v',"Das Buch ist spannend. Ich {ka|nn} es {nic|ht} aus der {Ha|nd} legen."],
-['v',"Wir müssen die Rechnung bezahlen. Der {Bet|rag} ist {fäl|lig} bis {Frei|tag}."],
-['v',"Meine Schwester hat ein Baby. Es {schl|äft} {lei|der} nachts {ka|um}."]
-];
-// Official Studienkolleg C-Test texts (München, Bochum, Darmstadt), cut into Blitz items.
-// Appended after the hand-written items so their ids (and saved stats) stay the same.
-const KFROM=BLITZ.length; // first cut-up Kolleg item
-(()=>{const full=s=>s.replace(/\{([^|{}]*)\|([^{}]*)\}/g,'$1$2');
-BUILTIN.filter(t=>/^(mun\d|bo|da)-t\d+$/.test(t.id)).forEach(t=>{
-const sent=t.text.replace(/z\. ?B\./g,'z.B\u2024').split(/(?<=[.!?:][“”"«]?)\s+(?=[A-ZÄÖÜ„“"»{])/).map(x=>x.replace(/\u2024/g,'.'));
-sent.forEach((s,n)=>{const g=(s.match(/\{[^{}]*\}/g)||[]).length;if(!g)return;
-const parts=Math.ceil(g/6),size=Math.ceil(g/parts),ctx=n?full(sent[n-1])+' ':'';
-for(let p=0;p<parts;p++){let k=0;BLITZ.push(['v',ctx+s.replace(/\{[^{}]*\}/g,m=>Math.floor(k++/size)===p?m:full(m))])}})})})();
+// New short bank. Ids start at BASE so old saved answers never match the wrong sentence.
+const BASE=10000,KFROM=0;
+const BLITZ=[["v", "Ich suche eine {bil|lige} Wohnung, weil ich wenig {Ge|ld} habe.", ""],
+["v", "Mein altes Handy ist {kap|utt}, ich {bra|uche} ein neues.", ""],
+["v", "Der alte Mann gibt dem {hung|rigen} Kind einen roten {Ap|fel}.", "geben + Dativ (wem?) + Akkusativ (was?)"],
+["v", "Es ist kalt, deshalb trage ich meinen warmen {Man|tel}.", "deshalb → verb comes right after it"],
+["v", "Zum Frühstück gibt es frisches {Br|ot} vom {Bäc|ker}.", ""],
+["v", "Wegen des schlechten {Wet|ters} fällt das Fest aus.", "wegen + Genitiv"],
+["v", "Trotz des starken {Reg|ens} gehen wir {spaz|ieren}.", "trotz + Genitiv"],
+["v", "Der Lehrer {erk|lärt} den Studenten die schwierige {Re|gel}.", ""],
+["v", "Das neue Café {li|egt} direkt neben dem alten {Bah|nhof}.", "Wo? → neben + Dativ"],
+["v", "Ich habe großen {Du|rst}, bitte gib mir ein {Gl|as} Wasser.", ""],
+["v", "Die Plätze sind {begr|enzt}, also {me|lde} dich schnell an.", "sich anmelden = to register"],
+["v", "Als Ingenieur verdient er ein gutes {Geh|alt}.", ""],
+["v", "Der Zug hat {Versp|ätung}, wir warten schon zwanzig Minuten.", ""],
+["v", "Ich habe mich beworben und warte auf eine {Ant|wort}.", "warten auf + Akkusativ"],
+["v", "Im fünften Stock ohne {Auf|zug} bleibt man fit.", ""],
+["v", "Wir sind zu spät, der Zug ist schon {w|eg}.", ""],
+["v", "Omas {Su|ppe} riecht wirklich {wund|erbar}.", ""],
+["v", "Möchten Sie Wasser mit oder ohne {Kohle|nsäure}?", ""],
+["v", "Für das Omelett brauche ich drei frische {Ei|er}.", ""],
+["v", "Ich war krank und habe beim {Ar|zt} angerufen.", "beim Arzt anrufen = to phone the doctor"],
+["v", "Sie öffnet das {Fen|ster}, um frische {Lu|ft} hereinzulassen.", "um … zu = in order to"],
+["v", "Ich verstehe den Text nicht, also lese ich ihn noch {ein|mal}.", ""],
+["v", "Mein Onkel hat lange {ges|part} und sich ein Auto gekauft.", ""],
+["v", "Lies zuerst das {Kap|itel}, dann mache die {Aufg|aben}.", ""],
+["v", "Wir {dan|ken} Ihnen herzlich für Ihre {Hi|lfe}!", ""],
+["v", "Der Salat mit frischem Gemüse {schm|eckt} sehr gut.", ""],
+["v", "Nach dem langen Arbeitstag bin ich sehr {mü|de}.", ""],
+["v", "Mit guten Freunden macht alles mehr {Sp|aß}.", ""],
+["v", "Im Kino sitzt er immer in der ersten {Re|ihe}.", ""],
+["v", "Die Mutter wartet mit großer {Ged|uld} auf ihren Sohn.", ""],
+["v", "Mein Kollege {spr|icht} vier {Spra|chen} fließend.", "sprechen: du sprichst, er spricht"],
+["v", "Der nette Verkäufer hat mir einen guten {Ti|pp} gegeben.", ""],
+["v", "Bei dichtem {Ne|bel} fahren die Autos sehr langsam.", ""],
+["v", "Trotz der hohen {Pre|ise} kaufen viele Leute dort ein.", ""],
+["v", "Sie {verm|isst} ihre Familie und ruft oft zu {Ha|use} an.", ""],
+["v", "Er {ärg|ert} sich über das laute Radio der {Nach|barn}.", "sich ärgern über + Akkusativ"],
+["v", "Die Kinder {fre|uen} sich schon sehr auf die {Fer|ien}.", "sich freuen auf = to look forward to"],
+["v", "Wir haben uns verlaufen und fragen nach dem {W|eg}.", "fragen nach + Dativ"],
+["v", "In der {Bibli|othek} ist es ganz {ru|hig}, alle lesen.", ""],
+["v", "Wir haben ein Zimmer in einem alten Haus {gemi|etet}.", ""],
+["v", "Vorsicht, die Suppe ist noch sehr {he|iß}!", ""],
+["v", "Die Zugspitze ist der höchste {Be|rg} Deutschlands.", ""],
+["v", "Er hat viel gelernt und das beste {Erge|bnis} erreicht.", ""],
+["v", "Mein Zug fährt um acht, ich muss {pünk|tlich} sein.", ""],
+["v", "Heute {sch|eint} die Sonne und es weht ein leichter {Wi|nd}.", ""],
+["v", "Die Prüfung war so schwer, dass viele nicht {best|anden} haben.", ""],
+["v", "Die Wohnung soll zentral sein und die {Mi|ete} nicht zu hoch.", ""],
+["v", "Mein Kollege ist müde, weil er {Übers|tunden} gemacht hat.", "die Überstunde = overtime hour"],
+["v", "Hast du heute Abend {Lu|st} auf italienisches Essen?", ""],
+["v", "Ich friere und niese, ich bekomme wohl eine {Erkä|ltung}.", ""],
+["v", "Wir fliegen nach Spanien und haben den {Fl|ug} schon {geb|ucht}.", ""],
+["v", "In der Bibliothek kann man Bücher kostenlos {ausl|eihen}.", ""],
+["v", "Mein Nachbar ist {hilfs|bereit} und trägt mir oft die {Tas|chen}.", ""],
+["v", "Im Herbst werden die {Blä|tter} gelb und fallen von den Bäumen.", ""],
+["v", "Der Arzt sagt, ich soll die {Tabl|etten} dreimal täglich nehmen.", ""],
+["v", "Mein Handy ist leer, hast du ein {Lade|gerät} für mich?", ""],
+["v", "Wegen des {Gewi|tters} bleiben wir heute lieber zu Hause.", ""],
+["v", "Trotz der großen {Hi|tze} arbeitet er {dra|ußen} im Garten.", ""],
+["v", "Das neue Handy passt in jede Tasche und ist sehr {prak|tisch}.", ""],
+["v", "Ohne {Hands|chuhe} bekomme ich im Winter kalte {Hä|nde}.", ""],
+["v", "Per Post schicke ich meiner {O|ma} einen langen {Br|ief}.", ""],
+["v", "Statt eines Autos kauft er ein Fahrrad, um {Ge|ld} zu sparen.", "statt + Genitiv"],
+["v", "Der Film war so {langw|eilig}, dass ich {einges|chlafen} bin.", "einschlafen → Perfekt with sein"],
+["v", "Damit ich früh aufwache, stelle ich den {Wec|ker}.", ""],
+["v", "Der Zug fährt gleich ab, wir müssen uns {bee|ilen}.", ""],
+["v", "Das Konzert war {ausve|rkauft}, wir bekamen keine Karten mehr.", ""],
+["v", "Die Straße ist gesperrt, man muss eine {Umle|itung} nehmen.", ""],
+["v", "Für die Wohnung zahlen wir dem {Verm|ieter} jeden Monat Miete.", ""],
+["v", "Vor dem Test {wiede|rholt} sie alle {Voka|beln}.", ""],
+["v", "Auf der Party habe ich einen netten Mann {kennen|gelernt}.", ""],
+["v", "Der höfliche {Kel|lner} bringt uns die {Speis|ekarte}.", ""],
+["v", "Ich sehe schlecht und brauche eine neue {Bri|lle}.", ""],
+["v", "Abends lese ich spannende {Kri|mis} mit Mord und Polizei.", ""],
+["v", "Zum Wandern trage ich meine {bequ|emen} Schuhe.", ""],
+["v", "Sie sucht eine {preis|werte} Wohnung nicht weit von der Uni.", "preiswert = good value"],
+["v", "Wegen einer {Pa|nne} kam er zwei Stunden zu spät.", ""],
+["v", "Ich bin erschöpft, ich habe einen {anstre|ngenden} Tag gehabt.", ""],
+["v", "Jeden Abend {telef|oniert} er mit seiner kranken Mutter.", ""],
+["v", "Ich kann mein Handy nicht finden, ich habe es {verl|oren}.", ""],
+["v", "Am Ende des Konzerts haben alle laut {gekla|tscht}.", ""],
+["v", "Innerhalb der nächsten Tage {me|lde} ich mich bei dir.", "innerhalb + Genitiv"],
+["v", "Sie gibt dem neuen {Mie|ter} die {Schl|üssel} zur Wohnung.", ""],
+["v", "Ich {gratu|liere} dir herzlich zum Geburtstag!", "gratulieren + Dativ: dir, not dich"],
+["v", "Bei der großen Hitze {schw|itzen} alle im Bus.", ""],
+["v", "Zum Glück wurde bei dem {Unf|all} niemand {verl|etzt}.", ""],
+["v", "{Gege|nüber} dem Bahnhof gibt es ein Hotel.", "gegenüber + Dativ"],
+["v", "Er hat seinen kleinen Bruder vom Kindergarten {abge|holt}.", ""],
+["v", "Unsere neuen Nachbarn hört man nie, sie sind sehr {le|ise}.", ""],
+["v", "Das alte Haus am See {geh|ört} meiner Oma.", "gehören + Dativ"],
+["v", "Beim Friseur lässt sie sich ihr langes Haar {schn|eiden}.", "sich … lassen = to have it done"],
+["v", "Es ist schon spät, die {Gesc|häfte} haben {gesch|lossen}.", ""],
+["v", "Mein Bruder {ü|bt} jeden Tag eine Stunde {Git|arre}.", ""],
+["v", "Die Straße ist glatt, bitte fahren Sie {vorsi|chtig}.", ""],
+["v", "Im Stau habe ich Zeit verloren und den Termin {verp|asst}.", ""],
+["v", "Sie spricht fünf Sprachen, das ist sehr {beeind|ruckend}.", ""],
+["v", "Für ein Konto braucht man bei der Bank einen {Aus|weis}.", ""],
+["v", "Es ist dunkel, bitte {sch|alte} das Licht ein.", ""],
+["v", "Die Nachbarn sind im Urlaub, also {gie|ßen} wir ihre Blumen.", ""],
+["v", "Ein neues Auto können wir uns nicht {lei|sten}.", "sich etwas leisten = to afford"],
+["v", "Mein Fahrrad hat einen Platten, ich muss es {repar|ieren}.", ""],
+["v", "Ich rufe an und {verei|nbare} einen Termin beim Zahnarzt.", ""],
+["v", "Das Frühstück ist im Preis leider nicht {inbeg|riffen}.", ""],
+["v", "Er hat bestanden, und seine Eltern sind {st|olz} auf ihn.", "stolz auf + Akkusativ"],
+["v", "Bitte {untersc|hreiben} Sie unten auf dem {Form|ular}.", ""],
+["v", "Der Kuchen ist toll, gibst du mir das {Rez|ept}?", ""],
+["v", "Am Sonntag haben wir lange geschlafen und spät {gefrüh|stückt}.", ""],
+["v", "Meine Wohnung ist zu laut, ich möchte {umzi|ehen}.", ""],
+["v", "Unser Lehrer {verl|angt} die pünktliche Abgabe der {Hausau|fgaben}.", ""],
+["v", "Bei hohem {Fie|ber} {empf|iehlt} der Arzt Bettruhe.", "empfehlen: er empfiehlt"],
+["v", "Das Buch ist so {span|nend}, ich lege es nicht aus der {Ha|nd}.", ""],
+["v", "Die Rechnung ist bis Freitag {fäl|lig}.", ""],
+["v", "Keine einzige Wolke: Der Himmel ist {wolk|enlos}.", ""],
+["v", "Mein Auto springt nicht an, ich rufe die {Werk|statt} an.", ""],
+["v", "Alle müssen zur {Bespr|echung} mit dem Chef kommen.", ""],
+["v", "Die Ausstellung ist {bel|iebt}: Täglich kommen hunderte {Besu|cher}.", ""],
+["v", "Die Aufgaben sind schwierig, aber {mac|hbar}.", ""],
+["v", "Psst, der Film {beg|innt} gleich!", ""],
+["v", "Du hast zu viel {Sa|lz} in die Suppe getan.", ""],
+["v", "Es zieht, bitte {schl|ieße} das Fenster.", "Es zieht = there's a draught"],
+["v", "Der Aufzug ist kaputt, wir müssen die {Tre|ppe} nehmen.", ""],
+["v", "Auf dem Spielplatz rutschen und {scha|ukeln} die Kinder.", ""],
+["v", "Der Wecker klingelt, aber ich drücke auf {Schlu|mmern} und bleibe im {Be|tt}.", "schlummern = to snooze"],
+["v", "Meine Katze schläft am liebsten auf meiner {Tast|atur}.", ""],
+["v", "Ich habe meinen Regenschirm im Bus {verg|essen}.", ""],
+["v", "Ohne Kaffee bin ich morgens nicht {anspr|echbar}.", "ansprechbar = able to be talked to"],
+["v", "Der Kühlschrank ist leer, wir bestellen eine {Pi|zza}.", ""],
+["v", "Er sucht seine Brille, dabei trägt er sie auf der {Na|se}.", ""],
+["v", "Im Aufzug drückt man auf den {Kn|opf}.", ""],
+["v", "Der Akku ist leer, ich muss mein Handy {aufl|aden}.", "aufladen = to charge"],
+["v", "Ich verstehe nur {Bah|nhof}.", "idiom: it's all Greek to me"],
+["v", "Ich drücke dir die {Dau|men} für die Prüfung!", "Daumen drücken = fingers crossed"],
+["v", "Das ist mir völlig {Wu|rst}.", "idiom: I don't care at all"],
+["v", "Er hat wirklich {Sch|wein} gehabt und im Lotto gewonnen.", "Schwein haben = to be lucky"],
+["v", "Bitte nimm kein {Bl|att} vor den Mund und sag deine {Mei|nung}.", "idiom: speak frankly"],
+["v", "Nach dem Sport habe ich starken {Muske|lkater}.", "der Muskelkater = sore muscles"],
+["v", "Der Dieb wurde von der {Pol|izei} festgenommen.", ""],
+["v", "An der Kasse kann man bar oder mit {Ka|rte} bezahlen.", ""],
+["v", "Kann ich bitte eine {Quit|tung} bekommen?", "die Quittung = receipt"],
+["v", "Die Jacke ist mir zu eng, ich möchte sie {umtau|schen}.", ""],
+["v", "Im Schlussverkauf sind alle Schuhe stark {redu|ziert}.", ""],
+["v", "Der Flug nach Rom wurde wegen Nebels {gestr|ichen}.", "streichen = to cancel"],
+["v", "Am Flughafen muss man seinen Koffer {aufg|eben}.", "Gepäck aufgeben = to check in bags"],
+["v", "Bitte {schn|allen} Sie sich während der Landung an.", ""],
+["v", "Wir übernachten in einer günstigen {Jugendh|erberge}.", ""],
+["v", "Vom Gipfel hat man eine herrliche {Auss|icht}.", ""],
+["v", "Im Wald sammeln wir Pilze und {Bee|ren}.", ""],
+["v", "Nach dem Regen sieht man oft einen {Regen|bogen}.", ""],
+["v", "Der Wetterbericht sagt für morgen {Sch|auer} voraus.", ""],
+["v", "Im Winter muss man die Autoscheiben vom Eis {befr|eien}.", ""],
+["v", "Die Bienen sammeln {Nek|tar} und machen daraus {Ho|nig}.", ""],
+["v", "Bitte trennen Sie Ihren {Mü|ll}: Papier kommt in die blaue Tonne.", ""],
+["v", "Um Strom zu sparen, schalte ich das {Li|cht} aus.", "um … zu = in order to"],
+["v", "Wir sollten weniger {Pla|stik} benutzen, um die {Umw|elt} zu schützen.", ""],
+["v", "Sie fährt mit dem Rad, weil das gut für das {Kl|ima} ist.", ""],
+["v", "Er hat sich beim Kochen in den Finger {gesch|nitten}.", ""],
+["v", "Gegen den Husten nehme ich einen {Sa|ft} aus der Apotheke.", ""],
+["v", "Ohne {Rez|ept} bekommt man dieses Medikament nicht.", "das Rezept = prescription or recipe"],
+["v", "Der Zahnarzt sagt, ich soll weniger {Süßig|keiten} essen.", ""],
+["v", "Ich bin allergisch gegen {Nü|sse}.", ""],
+["v", "Wer viel sitzt, sollte sich mehr {bew|egen}.", ""],
+["v", "Vor dem Essen wasche ich mir die {Hä|nde}.", ""],
+["v", "Der Teig muss eine Stunde im Kühlschrank {ru|hen}.", ""],
+["v", "Zuerst schält man die {Karto|ffeln}, dann kocht man sie.", ""],
+["v", "Die Suppe schmeckt fad, es fehlt {Sa|lz} und {Pfe|ffer}.", "fad = bland"],
+["v", "Der Kellner hat sich beim Rechnen {gei|rrt}.", "sich irren = to be mistaken"],
+["v", "Das Essen war lecker, wir geben ein gutes {Trin|kgeld}.", ""],
+["v", "Ich habe für heute Abend einen {Ti|sch} reserviert.", ""],
+["v", "Nach dem Essen muss jemand das Geschirr {spü|len}.", ""],
+["v", "Am Samstag putze ich die ganze {Woh|nung}.", ""],
+["v", "Die nasse Wäsche hängt auf dem {Bal|kon}.", ""],
+["v", "Der Staubsauger ist so laut, dass die Katze {flüc|htet}.", ""],
+["v", "Vor dem Einzug müssen wir die Wände {stre|ichen}.", "streichen = to paint, also to cancel"],
+["v", "Im Mietvertrag steht, dass Haustiere {verb|oten} sind.", ""],
+["v", "Beim Umzug helfen uns unsere {Fre|unde} beim Tragen.", ""],
+["v", "Am Monatsende ist mein Konto fast {le|er}.", ""],
+["v", "Er hat sich Geld geliehen und muss es {zurück|zahlen}.", "leihen = to lend or borrow"],
+["v", "Für die Stelle braucht man gute {Kennt|nisse} in Englisch.", ""],
+["v", "Im Vorstellungsgespräch war ich sehr {aufg|eregt}.", ""],
+["v", "Sie wurde {befö|rdert} und verdient jetzt mehr.", ""],
+["v", "Nach vierzig Jahren Arbeit geht er in {Re|nte}.", "in Rente gehen = to retire"],
+["v", "Der Chef hat meinen Urlaub endlich {gene|hmigt}.", ""],
+["v", "Ich kann morgen nicht, können wir den Termin {versc|hieben}?", ""],
+["v", "Bitte schicken Sie mir die Datei im {Anh|ang}.", ""],
+["v", "Ich habe mein {Pass|wort} vergessen und kann mich nicht {anme|lden}.", ""],
+["v", "Vergiss nicht, das Dokument zu {spei|chern}!", ""],
+["v", "Die Vorlesung fällt aus, weil der {Prof|essor} krank ist.", ""],
+["v", "Im Seminar halte ich ein {Ref|erat} über den Klimawandel.", "ein Referat halten = to give a talk"],
+["v", "Die Abgabe ist morgen, ich arbeite die ganze {Na|cht}.", ""],
+["v", "Wer nicht fragt, bleibt {du|mm}.", ""],
+["v", "Übung macht den {Mei|ster}.", "practice makes perfect"],
+["v", "Aller Anfang ist {sch|wer}.", ""],
+["v", "Ende gut, alles {g|ut}.", ""],
+["v", "Morgenstund hat Gold im {Mu|nd}.", "the early bird catches the worm"],
+["v", "Lügen haben kurze {Be|ine}.", "lies don't get far"],
+["v", "Der Apfel fällt nicht weit vom {St|amm}.", "like parent, like child"],
+["v", "Ohne Fleiß kein {Pr|eis}.", "no pain, no gain"],
+["v", "Das Kind hat Angst vor der {Dunke|lheit}.", "Angst vor + Dativ"],
+["v", "Ich denke oft an meine {Kind|heit}.", "denken an + Akkusativ"],
+["v", "Wir gratulieren dem Brautpaar zur {Hoch|zeit}.", "gratulieren zu + Dativ"],
+["v", "Er interessiert sich sehr für alte {Mün|zen}.", ""],
+["v", "Sie hat sich in ihren Nachbarn {verl|iebt}.", "sich verlieben in + Akkusativ"],
+["v", "Die Geschwister streiten sich um die {Fernbe|dienung}.", ""],
+["v", "Ich habe mich über dein Geschenk sehr {gef|reut}.", ""],
+["v", "Entschuldigung, ich habe mich in der Tür {gei|rrt}.", ""],
+["v", "Nach dem Streit haben sie sich wieder {vers|öhnt}.", "sich versöhnen = to make up"],
+["v", "Kannst du während der Reise meine Pflanzen {gie|ßen}?", ""],
+["v", "Der Hund wedelt fröhlich mit dem {Sch|wanz}.", ""],
+["v", "Im Zoo schläft der {Lö|we} den ganzen Tag.", ""],
+["v", "Der Fuchs ist bekannt dafür, sehr {sch|lau} zu sein.", ""],
+["v", "Im Theater muss man sein Handy {aussc|halten}.", ""],
+["v", "Der Krimi war so spannend, dass ich nicht {aufh|ören} konnte.", ""],
+["v", "Beim Fußball hat unsere Mannschaft leider {verl|oren}.", ""],
+["v", "Der Schiedsrichter zeigt dem Spieler die gelbe {Ka|rte}.", ""],
+["v", "Im Museum darf man die Bilder nicht {anfa|ssen}.", ""],
+["v", "Auf dem Flohmarkt kann man um den Preis {han|deln}.", "handeln = to haggle"],
+["v", "Die Apotheke befindet sich gleich um die {Ec|ke}.", ""],
+["v", "Biegen Sie an der Ampel links {a|b}.", ""],
+["v", "Bei Rot muss man an der Ampel {ste|hen} bleiben.", ""],
+["v", "Ich habe den Zug verpasst, weil ich {versc|hlafen} habe.", "verschlafen = to oversleep"],
+["v", "Zum Einschlafen zähle ich {Sch|afe}.", ""],
+["v", "Der Leuchtturm zeigt den Schiffen in der Nacht den {We|g}.", ""]];
 // ----- Blitz follows the C-test gap rules -----
 const CSKIP=new Set('Mina Kabul Marburg Afghanistan Taliban Jonas Max Lisa Anna Meyer Peters Müller Helmreich Einstein Einsteins Moung Yin Erding München Würzburger Caribbean Berlin Wien Köln Hamburg Wismar Deutschland Deutschlands Spanien Italien Europa Zugspitze'.split(' '));
 // compound:last part – only the last part is halved
 const CPD=Object.fromEntries('Frühstück:stück Sporthalle:halle Wochenende:ende Kopfschmerzen:schmerzen Fahrgäste:gäste Bahnsteig:steig Praktikumsplatz:platz Kinderwagen:wagen Supermarkt:markt Geburtstag:tag Arbeitstag:tag Haltestelle:stelle Blumenstrauß:strauß Schauspieler:spieler Kühlschrank:schrank Überstunden:stunden Ladegerät:gerät Krankenhaus:haus Schneemann:mann Mitarbeiter:arbeiter Autofahrer:fahrer Klassenzimmer:zimmer Großeltern:eltern Bauernhof:hof Fernseher:seher Fußballfan:fan Busfahrer:fahrer Briefkasten:kasten Briefträger:träger Werkstatt:statt Hausarbeit:arbeit Hausarbeiten:arbeiten Kindergarten:garten Krankenschwester:schwester Zahnschmerzen:schmerzen Schwimmbad:bad Tomatensoße:soße Hotelzimmer:zimmer Hausaufgaben:aufgaben Mitbewohner:bewohner Fahrkarte:karte Spielplatz:platz Autofahren:fahren Mitternacht:nacht Weißwurst:wurst Kilometer:meter Lebensgefühle:gefühle Thermalbades:bades Strandrestaurant:restaurant Lagunenbecken:becken Wassergymnastik:gymnastik Wirtschaftskrise:krise Geschäftsführer:führer Reisekostenabrechnung:abrechnung Klimawandel:wandel Küstengebiete:gebiete Weltgesundheitsorganisation:organisation Forscherteam:team Warnhinweisen:hinweisen Zigarettenschachteln:schachteln Tabaksteuer:steuer Zimmersuche:suche Wohngemeinschaft:gemeinschaft Zimmersuchende:suchende Zimmeranbieter:anbieter Gesprächspartner:partner Besichtigungstermin:termin Idealfall:fall Mietvertrag:vertrag Neurowissenschaftler:wissenschaftler Hirnmessungen:messungen Gefühlsreaktionen:reaktionen Arbeitsplatz:platz Verkehrsmittel:mittel Straßenbahn:bahn Hauptverkehrszeiten:zeiten Innenstadt:stadt Flughafen:hafen Nachmittag:mittag Mittagessen:essen Telefonrechnung:rechnung Fernsehgebühren:gebühren Postkarten:karten Stadtverwaltung:verwaltung Arbeitnehmer:nehmer Arbeitstage:tage Wochenenden:enden Urlaubsdauer:dauer Durchschnittszahlen:zahlen Berufsalltag:alltag Regierungswechsel:wechsel Energienutzung:nutzung Muskelkraft:kraft Urlaubsreisen:reisen Reisedokumente:dokumente Reiseführer:führer Wörterbuch:buch Adressenliste:liste Reiseapotheke:apotheke Mietwohnung:wohnung Märchenerzählerin:erzählerin Blickkontakt:kontakt Körperhaltung:haltung'.split(' ').map(x=>x.split(':')));
-// 100 extra one-sentence items. Appended last so older ids (and saved stats) stay the same.
-BLITZ.push(...`Am Morgen trinke ich gern eine Tasse Kaffee.
-Mein Bruder fährt jeden Tag mit dem Rad zur Arbeit.
-Die Kinder spielen am Nachmittag im großen Garten.
-Wir möchten im Sommer ans Meer fahren.
-Sie liest abends oft ein spannendes Buch.
-Der Zug nach Bremen kommt heute leider später.
-Ich muss morgen sehr früh aufstehen.
-Unsere Nachbarn haben einen kleinen braunen Hund.
-Er kauft frisches Obst und Gemüse auf dem Markt.
-Kannst du mir bitte das Salz geben?
-Nach dem Unterricht gehe ich in die Mensa.
-Die Lehrerin erklärt uns die neue Grammatik sehr geduldig.
-Am Sonntag besuchen wir unsere Großmutter auf dem Land.
-Ich habe meinen Schlüssel zu Hause vergessen.
-Das Wetter soll am Wochenende wieder besser werden.
-Meine Schwester arbeitet seit einem Jahr in einer Apotheke.
-Wir suchen eine helle Wohnung mit zwei Zimmern.
-Der Arzt rät mir, mehr Wasser zu trinken.
-Vor der Prüfung konnte ich kaum schlafen.
-Im Winter wird es schon sehr früh dunkel.
-Sie spart ihr Geld für eine lange Reise.
-Die Geschäfte sind an Feiertagen meistens geschlossen.
-Ich rufe dich an, sobald ich angekommen bin.
-Er hat seine Hausaufgaben noch nicht gemacht.
-Bitte bringen Sie Ihren Ausweis zum Termin mit.
-Der Film hat mir überhaupt nicht gefallen.
-Wir treffen uns um sieben Uhr vor dem Kino.
-Meine Eltern wohnen in einem ruhigen Dorf.
-Sie möchte nach dem Studium im Ausland arbeiten.
-Der Bus hält direkt vor unserer Schule.
-Ich interessiere mich sehr für die deutsche Geschichte.
-Heute Abend koche ich eine Suppe für alle.
-Das neue Sofa passt gut in unser Wohnzimmer.
-Du solltest dich bei der Firma schriftlich bewerben.
-Im Park blühen jetzt überall bunte Blumen.
-Er wartet schon eine halbe Stunde auf seine Freundin.
-Wir haben gestern lange über das Problem gesprochen.
-Die Miete ist in dieser Stadt sehr hoch.
-Ich nehme lieber die Treppe als den Aufzug.
-Sie hat sich beim Sport am Knie verletzt.
-Der Kellner bringt uns die Karte und zwei Gläser.
-Nächste Woche fängt mein neuer Sprachkurs an.
-Trotz des Regens machen wir einen Spaziergang.
-Ich habe das Paket schon zur Post gebracht.
-Die Bibliothek bleibt am Montag den ganzen Tag zu.
-Er erinnert sich gern an seine Kindheit.
-Wir müssen unbedingt Brot und Milch kaufen.
-Das Fahrrad meines Vaters ist schon sehr alt.
-Sie spricht drei Sprachen fast ohne Fehler.
-Am Bahnhof gibt es viele kleine Läden.
-Ich freue mich auf die Ferien mit meiner Familie.
-Der Handwerker repariert morgen die kaputte Heizung.
-Nach der Arbeit bin ich oft zu müde zum Kochen.
-Unsere Katze schläft am liebsten auf dem Fensterbrett.
-Hast du schon eine Antwort von der Universität bekommen?
-Die Studenten lernen gemeinsam für die schwere Klausur.
-Er zieht im nächsten Monat in eine andere Stadt.
-Wir haben uns im Urlaub sehr gut erholt.
-Ich brauche eine Brille, weil ich schlecht sehe.
-Das Museum kostet für Schüler keinen Eintritt.
-Sie vergisst nie den Geburtstag ihrer Freunde.
-Der Unfall passierte an einer gefährlichen Kreuzung.
-Mein Kollege hilft mir bei schwierigen Aufgaben.
-Vom Balkon aus sieht man die hohen Berge.
-Ich möchte mein Deutsch so schnell wie möglich verbessern.
-Die Kinder dürfen heute länger wach bleiben.
-Er trägt auch im Winter nur eine dünne Jacke.
-Wir bezahlen die Rechnung lieber mit Karte.
-Der Garten hinter dem Haus braucht viel Pflege.
-Sie erzählt ihrem Sohn jeden Abend eine Geschichte.
-Ich habe den letzten Bus knapp verpasst.
-Im Supermarkt ist das Gemüse heute besonders billig.
-Du kannst gern bei uns übernachten, wenn du möchtest.
-Die Prüfung findet in einem großen Saal statt.
-Er hat seit gestern starke Schmerzen im Rücken.
-Wir gießen die Pflanzen zweimal in der Woche.
-Das Konzert beginnt pünktlich um acht Uhr.
-Ich finde diese Aufgabe leichter als die erste.
-Sie zeigt den Gästen ihre neue Küche.
-Der Schnee macht die Straßen heute sehr glatt.
-Am Abend schreibe ich eine Nachricht an meine Mutter.
-Die Firma sucht dringend einen erfahrenen Fahrer.
-Wir haben keine Zeit für eine lange Pause.
-Er möchte mit dem Rauchen endlich aufhören.
-Ich lege die Zeitung auf den Küchentisch.
-Bei schönem Wetter essen wir draußen im Hof.
-Sie hat ihren Koffer schon am Vorabend gepackt.
-Der Vermieter will die Miete wieder erhöhen.
-Kinder lernen neue Wörter oft sehr schnell.
-Ich gehe zweimal pro Woche zum Schwimmen.
-Das Essen in der Kantine schmeckt heute gut.
-Wir warten gespannt auf das Ergebnis der Wahl.
-Er leiht sich von seinem Freund ein Zelt.
-Die Ärztin untersucht den Jungen sehr gründlich.
-Ohne Wörterbuch verstehe ich den Text kaum.
-Sie fährt lieber mit der Bahn als mit dem Auto.
-Unser Lehrer gibt uns viele nützliche Tipps.
-Ich habe mir ein warmes Paar Socken gekauft.
-Morgen räumen wir gemeinsam den Keller auf.
-Am Ende des Tages waren alle zufrieden.`.split('\n').map(s=>['v',s]));
 // One-sentence items stay quick: 1 gap (short) or 2 gaps, on words the rest of the sentence gives away.
 const EASY=new Set('der die das den dem des ein eine einen einem einer eines ich du er sie es wir mir mich dir dich uns sich mein meine meinen meinem meiner ihr ihre ihren ihrem ihrer sein seine seinen seinem seiner in im am an auf aus bei mit nach von vom zu zum zur für vor über unter um durch gegen ohne als nicht ist sind hat habe haben bin war'.split(' '));
 const OPEN=new Set('sehr gern schon oft heute morgen jetzt bitte lieber wieder noch auch nur fast kaum viel gut zwei drei'.split(' '));
@@ -1421,7 +1059,6 @@ const cut=/[.!?:][“”"«]?\s+(?=[A-ZÄÖÜ„“"»])/.exec(full),out=s=>s.re
 const at=cut.index+cut[0].length;let n=0,c=0;
 return out(full.slice(0,at)+full.slice(at).split(/(\s+)/).map(tok=>{const m=/^([^\p{L}\p{N}]*)(\p{L}+)([^\p{L}\p{N}]*)$/u.exec(tok);if(!m||m[2].length<2||CSKIP.has(m[2])||c>=22||n++%2)return tok;
 const w=m[2],last=CPD[w]||w,k=w.length-last.length+Math.floor(last.length/2);c++;return m[1]+'{'+w.slice(0,k)+'|'+w.slice(k)+'}'+m[3]}).join(''))}
-(()=>{const seen=new Set();BLITZ.forEach(x=>{const t=cgap(x[1]);x[0]='v';x[1]=seen.has(t)?t.replace(/\{([^|{}]*)\|([^{}]*)\}/g,'$1$2'):t;seen.add(t)})})();
 // ----- Explainer: shows WHY the correct adjective ending is right -----
 const CN={N:'nominative',A:'accusative',D:'dative',G:'genitive'},GN={m:'masc.',f:'fem.',n:'neut.',p:'plural'};
 const TB={w:{Nm:'e',Nf:'e',Nn:'e',Np:'en',Am:'en',Af:'e',An:'e',Ap:'en'},m:{Nm:'er',Nf:'e',Nn:'es',Np:'en',Am:'en',Af:'e',An:'es',Ap:'en'},s:{Nm:'er',Nf:'e',Nn:'es',Np:'e',Am:'en',Af:'e',An:'es',Ap:'e'}};
@@ -1454,7 +1091,7 @@ const bLabel=c=>c==='v'?'vocabulary half-words':c.startsWith('a:')?'adjective en
 const gapsOf=t=>parse({text:t}).filter(x=>typeof x==='object');
 const catsOf=it=>it.k==='a'?gapsOf(it.t).map(g=>'a:'+g.m.split('/')[0].trim()):[it.k==='p'?'p:'+it.cs:'v'];
 const prepGap=x=>cgap(x[2].replace(/\[(.+?)\]/g,'$1'),[...x[2].matchAll(/\[(.+?)\]/g)].map(m=>m[1].toLowerCase()));
-function bItemOf(id){const k=String(id).slice(6);if(k[0]==='p'){const n=+k.slice(1),x=PREP[n];return x?{k:'v',i:'p'+n,t:prepGap(x)}:null}const x=BLITZ[+k];return x?{k:x[0],t:x[1],i:+k}:null}
+function bItemOf(id){const k=String(id).slice(6);if(k[0]==='p'){const n=+k.slice(1),x=PREP[n];return x?{k:'v',i:'p'+n,t:prepGap(x)}:null}const x=BLITZ[+k-BASE];return x?{k:x[0],t:x[1],i:+k}:null}
 const bPlain=t=>t.replace(/\{([^|{}]*)\|([^{}]*)\}/g,(_,g,m)=>g+m.split('/')[0].trim());
 function bStats(u){const ex={},ms={},items={};
 D.attempts.filter(a=>a.user===u&&isBl(a)).sort((x,y)=>x.ts-y.ts).forEach(a=>{const it=bItemOf(a.testId);if(!it)return;(items[a.testId]=items[a.testId]||[]).push(a);
@@ -1471,7 +1108,7 @@ const d=(Date.now()-last.ts)/864e5,iv=[.25,1,3,7,14][Math.min(streak,4)],due=Mat
 let s=.15+1.6*e+.5*due*(.4+e)+.9*wk;if(streak>=3&&e<.1)s*=.3;
 const why=streak===0&&last.correct<last.total?'you missed this last time':e>=.3?'you often miss this one':wr>=.4?'weak spot: '+wl:due>=1?'due for review':'refresher';
 return{s,why}}
-function bPick(){const st=bStats(D.me),rec=new Set(B.recent),pool=[...BLITZ.map((x,i)=>({i,k:x[0],t:x[1]})),...pItems()].filter(it=>!rec.has(it.i)&&gapsOf(it.t).length&&bShort(it.t));
+function bPick(){const st=bStats(D.me),rec=new Set(B.recent),pool=BLITZ.map((x,i)=>({i:i+BASE,k:x[0],t:x[1]})).filter(it=>!rec.has(it.i)&&gapsOf(it.t).length&&bShort(it.t));
 const sc=pool.map(it=>{const r=bScore(it,st);return{it,w:r.s*r.s+.02,why:r.why}}),tot=sc.reduce((a,x)=>a+x.w,0);let r=Math.random()*tot,pick=sc[sc.length-1];for(const x of sc){r-=x.w;if(r<=0){pick=x;break}}
 B.recent.push(pick.it.i);if(B.recent.length>25)B.recent.shift();pick.it.why=pick.why;return pick.it}
 function bWeak(){const st=bStats(D.me);if(!Object.keys(st.items).length)return'';
@@ -1515,7 +1152,7 @@ R.blitz=function(){bz();B=null;app.innerHTML=`<div style="max-width:760px;margin
 /* a lone sentence with more than 2 gaps gives too little to go on */
 const bShort=t=>(t.match(/\{/g)||[]).length<=(/[.!?:]["“”]?\s+[{A-ZÄÖÜ„]/.test(t)?8:2)&&t.replace(/\{([^|{}]*)\|([^{}]*)\}/g,(_,a,m)=>a+m.split('/')[0]).length<=200;
 function bQueue(){const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const bl0=BLITZ.map((x,i)=>({i,k:x[0],t:x[1]})).filter(x=>bShort(x.t));return sh([...sh(pItems().filter(x=>bShort(x.t))).slice(0,4),...sh(bl0.filter(x=>x.k==='a')).slice(0,3),...sh(bl0.filter(x=>x.k==='v')).slice(0,3)])}
+return sh(BLITZ.map((x,i)=>({i:i+BASE,k:x[0],t:x[1]}))).slice(0,10)}
 /* new badge: a wave in its colour washes over the whole page, with confetti and the level tune */
 function bqWave(i){const[name,g,fg,glow]=BP[i];document.querySelectorAll('.bqw').forEach(e=>e.remove());
 const dark=getComputedStyle(document.body).backgroundColor.match(/\d+/g).slice(0,3).reduce((a,b)=>a+ +b,0)<380;
@@ -1559,7 +1196,7 @@ const at={id:Date.now()+'-'+D.me,user:D.me,rid:b.rid,testId:'blitz-'+c.it.i,test
 D.attempts.push(at);save();push('attempts',at);
 const full=c.tok.map(x=>typeof x==='string'?x:x.g+x.m).join('').replace(/\s+/g,' ');
 document.querySelectorAll('#bt .gap.wrong').forEach(e=>e.tabIndex=0);
-$('#br').innerHTML=`<div class="bqf"><button class="bqgo" onclick="bGo()">Next</button></div><ul class="bqx" id="bqx" aria-label="Your mistakes"></ul>`;bqMiss()}
+$('#br').innerHTML=`<div class="bqf"><button class="bqgo" onclick="bGo()">Next</button></div><ul class="bqx" id="bqx" aria-label="Your mistakes"></ul>`+((BLITZ[c.it.i-BASE]||[])[2]?`<p class="mut">💡 ${esc(BLITZ[c.it.i-BASE][2])}</p>`:'');bqMiss()}
 document.addEventListener('keydown',e=>{if(B&&B.cur&&B.cur.done&&!e.repeat&&(e.key===' '||e.key==='Enter')&&Date.now()-B.cur.doneAt>300){e.preventDefault();bGo()}});
 /* quiet list of this item's mistakes: what you wrote, then the right word with the missing part marked */
 function bqMiss(){const el=document.getElementById('bqx');if(!el||!B||!B.res.length)return;
@@ -3666,11 +3303,11 @@ e.onmouseenter=e.onfocus=e.onclick=fit;view()}
 #bt .gap.off:not(.ok):not(.wrong) input{border-bottom:2px solid #e06c6c}
 </style>
 <script>
-/* Blitz only: underline is green at the full missing length or one short of it, red at any other length */
+/* Blitz only: underline is green at half the word (rounded down) or one more, plain otherwise */
 document.addEventListener('input',ev=>{const e=ev.target.closest&&ev.target.closest('#bt .gap');if(!e||!B||!B.cur)return;
 const i=[...document.querySelectorAll('#bt .gap')].indexOf(e),g=B.cur.tok.filter(x=>typeof x==='object')[i],n=ev.target.value.trim().length;
-const fit=n>0&&g.m.split('/').some(a=>{const L=a.trim().length;return n===L||n===L-1});
-e.classList.toggle('near',fit);e.classList.toggle('off',n>0&&!fit)});
+const fit=g.m.split('/').some(a=>{const h=Math.floor((g.g+a.trim()).length/2);return n===h||n===h+1});
+e.classList.toggle('near',fit)});
 </script>
 <style>
 #bt .gap.typo input{border-bottom:2px dashed #cd9a52}
