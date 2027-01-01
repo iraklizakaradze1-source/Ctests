@@ -266,7 +266,9 @@ const DWG='Articles',DWSUBS={'HIV':'HIV: Edi’s story','Afghan women':'Women in
 const dwTopic=t=>DWSUBS[t.topic]?t.topic:'Other';
 const subOk=t=>grp(t)!==DWG||!lf.t.length||lf.t.includes(dwTopic(t));
 /* "Worked on": lf.y is false, 't' (checked today) or 'y' (checked yesterday), by this device's calendar day */
-const ydOk=(id,w=lf.y)=>{if(!w)return true;const d=new Date();if(w==='y')d.setDate(d.getDate()-1);const day=d.toDateString();return D.attempts.some(a=>a.user===D.me&&a.testId===id&&new Date(a.ts).toDateString()===day)};
+/* a study day runs from 5 am to 5 am: anything before 5 am counts for the previous day */
+function dayOf(ts){const d=new Date(ts);if(d.getHours()<5)d.setDate(d.getDate()-1);return d}
+const ydOk=(id,w=lf.y)=>{if(!w)return true;const d=dayOf(Date.now());if(w==='y')d.setDate(d.getDate()-1);const day=d.toDateString();return D.attempts.some(a=>a.user===D.me&&a.testId===id&&dayOf(a.ts).toDateString()===day)};
 const stOk=st=>lf.s==='all'||(lf.s==='new'?!st.n:lf.s==='mast'?!!st.gold:st.n>0&&!st.gold);
 const grp=t=>t.title.includes(' · ')?t.title.split(' · ')[0]:'Eigene';
 function tg(k,v){const i=lf[k].indexOf(v);i<0?lf[k].push(v):lf[k].splice(i,1);if(!lf.g.includes(DWG))lf.t=[];LR()}
@@ -2906,7 +2908,7 @@ const rest=c.L.filter(x=>!seen.has(x.id));if(rest.length)h+='<div class="mt-ph">
 
 const mShort=t=>{const a=t.title.split(' · ')[0],n=(t.title.match(/Mathe\s+(\d+)/)||[])[1];return n?a+' '+n:a};
 const mSnip=k=>{let s=(k.q||'').replace(/^Aufgabe \d+-[A-Z]:\s*/,'');if(s.length<28&&k.s&&k.s[0])s+=' '+k.s[0];return s.length>96?s.slice(0,95)+'…':s};
-const mDate=ts=>new Date(ts).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+const mDate=ts=>dayOf(ts).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
 // per-question history of the current user: key "testId#taskIndex" -> [{c:'1'|'0'|'2',ts}] oldest first
 function mHistQ(){const h={},add=(k,c,ts,hint)=>{(h[k]=h[k]||[]).push({c,ts,hint})};mHist().slice().sort((a,b)=>a.ts-b.ts).forEach(a=>{if(a.qs){[...a.qs].forEach((c,i)=>add(a.tid+'#'+i,c,a.ts,!!(a.hu&&a.hu[i]==='1')))}else if(a.pq){String(a.pq).split(';').forEach((p,ix)=>{const m=/^(.+#\d+):([012])$/.exec(p);if(m)add(m[1],m[2],a.ts,!!(a.hu&&a.hu[ix]==='1'))})}});return h}
 // flag of a question: new = never tried · weak = missed last time · shaky = right last time but missed before (fewer than 2 right in a row) · solid = otherwise
@@ -3057,7 +3059,7 @@ function goBack(){const e=NAV.pop();if(!e){updBk();return}NB=true;try{if(e.v==='
 // ===== END BLITZ =====
 
 // ===== ACTIVITY TRACKING =====
-const DAY=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const DAY=ts=>{const d=dayOf(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const DEV=(()=>{try{let d=localStorage.getItem('ctdev');if(!d){d=Math.random().toString(36).slice(2,8);localStorage.setItem('ctdev',d)}return d}catch(e){return'x'}})();
 const DIRTY=new Set();let RT={},tkL=Date.now(),tkA=0,tkD=false,tkP=Date.now(),ac={m:'all',p:'all'};
 const IDLE=60000,MAXD=16*3600; // active = tab visible + window focused + real input in the last 60s; >16h/day is impossible
@@ -3068,7 +3070,7 @@ function okRow(r){const now=Date.now();
 if(!r||typeof r.secs!=='number'||!isFinite(r.secs)||r.secs<0||r.secs>MAXD||!/^\d{4}-\d\d-\d\d$/.test(r.day||''))return false;
 if(r.day>DAY(now+864e5))return false;
 if(r.t0!=null){if(typeof r.t0!=='number'||typeof r.ts!=='number'||r.ts>now+3e5||r.t0>r.ts||r.secs>(r.ts-r.t0)/1000+120)return false}
-else if(r.day===DAY(now)){const d0=new Date(now);d0.setHours(0,0,0,0);if(r.secs>(now-d0)/1000+120)return false}
+else if(r.day===DAY(now)){const d0=dayOf(now);d0.setHours(0,0,0,0);if(r.secs>(now-d0)/1000+120)return false}
 return true}
 const mrow=(u,day)=>{const m=(D.tmeta[u]||{})[day]||{};return{user:u,day,secs:D.time[u][day],t0:m.t0,ts:m.ts}};
 (function cleanTime(){const now=Date.now();Object.keys(D.time).forEach(u=>Object.keys(D.time[u]).forEach(day=>{
@@ -3135,7 +3137,7 @@ const css=document.createElement('style');css.textContent=`.rd-ph{margin:26px 0 
 .rd-d.lock{background:var(--bg);opacity:.55;cursor:not-allowed;border-style:dashed}.rd-d.lock:hover{border-color:var(--line)}.rd-d.lock b{color:var(--mut)}`;
 document.head.appendChild(css);
 const START=new Date(2026,11,2);
-const dayToday=()=>{const n=new Date(),a=new Date(n.getFullYear(),n.getMonth(),n.getDate());return Math.round((a-START)/864e5)+1};
+const dayToday=()=>{const n=dayOf(Date.now()),a=new Date(n.getFullYear(),n.getMonth(),n.getDate());return Math.round((a-START)/864e5)+1};
 const dayDate=n=>{const d=new Date(START);d.setDate(d.getDate()+n-1);return d.toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'numeric'})};
 let cur=1;
 window.openRoadDay=function(i){cur=i;go('mroadday')};
@@ -3353,7 +3355,7 @@ const vEnsure=()=>{if(V)return;try{V=JSON.parse(localStorage.getItem(vKey())||'n
 const vSave=()=>{try{localStorage.setItem(vKey(),JSON.stringify(V))}catch(e){}};
 const vList=tid=>RTP[tid].v.split('|').map(x=>{const j=x.indexOf('=');return{k:tid+'|'+x.slice(0,j),de:x.slice(0,j),en:x.slice(j+1)}});
 const vAll={};RPH.forEach(p=>p.topics.forEach(t=>vList(t.id).forEach(c=>vAll[c.k]=c)));
-const vToday=()=>Math.floor(Date.now()/864e5),VINT=[1,2,4,8,16];
+const vToday=()=>{const d=dayOf(Date.now());return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5},VINT=[1,2,4,8,16];
 function vDue(){vEnsure();const t=vToday();return Object.keys(V.c).filter(k=>vAll[k]&&RTP[k.split('|')[0]].day<cur&&V.c[k].due<=t).sort((a,b)=>V.c[a].due-V.c[b].due).slice(0,12)}
 function vcPick(){const s=V.s,cand=s.keys.filter(k=>(s.ok[k]||0)<2);if(!cand.length)return null;const lo=Math.min(...cand.map(k=>s.ok[k]||0));let c=cand.filter(k=>(s.ok[k]||0)===lo&&(k!==s.last||cand.length===1));if(!c.length)c=cand;return c[Math.floor(Math.random()*c.length)]}
 function vcFinish(){const s=V.s,t=vToday();s.keys.forEach(k=>{const o=V.c[k]||{box:0,due:0};o.box=s.wr[k]?0:Math.min((o.box||0)+1,4);o.due=t+VINT[o.box];V.c[k]=o});s.phase='done';vSave()}
