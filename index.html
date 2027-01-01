@@ -231,6 +231,7 @@ body.nogl .gw{border-bottom:0;cursor:auto}
 @media(prefers-reduced-motion:reduce){.bqw.sea{animation:bqfade 4.3s both}.bqw i{display:none}.bqw.top span{animation:none}}
 .bqh{display:flex;align-items:center;gap:14px;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
 .bqh .sp{flex:1}
+#bsk{font-size:12px;opacity:.75}
 .bq button.bqend{background:none;border:0;color:var(--mut);padding:6px 2px;font-size:13px;min-height:32px}
 .bqc{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 3px rgba(15,20,35,.08)}
 .bqt{height:12px;margin:6px 0 14px;background:var(--line);border-radius:99px;overflow:hidden}
@@ -1486,7 +1487,9 @@ const BP=[['Bronze','#7a4a1f,#c98a4b,#7a4a1f','#fff','#c98a4b',0],['Silver','#8e
 const BP0=['Rookie','#475569,#94a3b8,#475569','#fff','#94a3b8',0];
 /* XP per item: 10 per correct gap, scaled by the item's percentage */
 const bpXp=(ok,total)=>total?Math.round(10*ok*ok/total):0;
-const bpTotal=()=>D.attempts.filter(a=>a.user===D.me&&String(a.testId).startsWith('blitz-')&&DAY(a.ts)>=BP_START).reduce((s,a)=>s+bpXp(a.correct,a.total),0);
+/* streak bonus: each perfect item in a row adds 10%, up to double. Worked out from saved answers, so overrides count. */
+const bpSum=list=>{const run={};return[...list].sort((a,b)=>a.ts-b.ts).reduce((s,a)=>{let n=0;if(a.rid){n=a.correct===a.total?(run[a.rid]||0)+1:0;run[a.rid]=n}return s+Math.round(bpXp(a.correct,a.total)*(1+Math.min(Math.max(n-1,0),10)/10))},0)};
+const bpTotal=()=>bpSum(D.attempts.filter(a=>a.user===D.me&&String(a.testId).startsWith('blitz-')&&DAY(a.ts)>=BP_START));
 const bpChip=([n,g,fg,glow,st],got)=>`<span style="position:relative;display:inline-block;white-space:nowrap;padding:5px 11px;border-radius:99px;font-weight:700;font-size:13px;background:linear-gradient(110deg,${g});color:${fg};${got?`box-shadow:0 0 14px ${glow}`:'filter:grayscale(.8);opacity:.45'}">★ ${n}${got&&st?starHtml(st):''}</span>`;
 function bpBar(xp){const n=Math.min(BP.length,Math.floor(xp/BP_STEP)),W=BP_W,
 /* badge i sits in the middle of slot i, and the line reaches it at exactly (i+1)*BP_STEP XP */
@@ -1524,11 +1527,11 @@ document.body.append(w,t);lvlSound(i<4?1:i<8?2:3);setTimeout(()=>{w.remove();t.r
 /* new badges light up on the Blitz menu only, never during a round */
 const bpSeen=v=>{try{const k='bpSeen:'+D.me;if(v!==undefined)localStorage.setItem(k,v);const s=localStorage.getItem(k);return s===null?null:+s}catch(e){return null}};
 function bpCelebrate(){const n=bpUnlocked(),seen=bpSeen();if(seen!==null&&n>seen)bqWave(n-1);bpSeen(n)}
-function bStart(){bz();if(bpSeen()===null)bpSeen(bpUnlocked());B={skin:bpVars(),q:[],n:0,streak:0,max:0,res:[],iv:null,to:null,mode:'smart',recent:[]};bNext()}
+function bStart(){bz();if(bpSeen()===null)bpSeen(bpUnlocked());B={rid:Date.now(),skin:bpVars(),q:[],n:0,streak:0,max:0,res:[],iv:null,to:null,mode:'smart',recent:[]};bNext()}
 function bNext(){if(!B)return;if(B.n>=B.q.length){if(B.mode==='smart')B.q.push(bPick());else{const nq=bQueue(),last=B.q[B.q.length-1];if(nq.length>1&&nq[0].i===last.i)nq.push(nq.shift());B.q=B.q.concat(nq)}}
 const it=B.q[B.n],tok=parse({text:it.t}),g=tok.filter(x=>typeof x==='object').length;
 B.cur={it,tok,g,total:(it.i>=KFROM?g*6+5:g*5+4)*1000,t0:Date.now(),done:false};
-app.innerHTML=`<div class="bq" style="${B.skin}"><div class="bqh"><span><span id="bc">0</span> s</span><span class="sp"></span><button class="bqend" onclick="bEnd()">End round</button></div><div class="bqt"><div id="bb"></div></div><div class="bqc"><div class="bqbody"><div class="txt" id="bt">${tok.map(x=>typeof x==='string'?esc(x):`<span class="gap" data-c="${esc(x.g+x.m)}">${esc(x.g)}<input autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></span>`).join('')}</div></div></div><div id="br"><div class="bqf"><button class="bqgo" onclick="bSubmit()">Check</button></div></div></div>`;
+app.innerHTML=`<div class="bq" style="${B.skin}"><div class="bqh"><span>Question ${B.n+1}</span><span id="bsk" title="Streak">🔥 ${B.streak}</span><span class="sp"></span><span><span id="bc">0</span> s</span><button class="bqend" onclick="bEnd()">End round</button></div><div class="bqt"><div id="bb"></div></div><div class="bqc"><div class="bqbody"><div class="txt" id="bt">${tok.map(x=>typeof x==='string'?esc(x):`<span class="gap" data-c="${esc(x.g+x.m)}">${esc(x.g)}<input autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></span>`).join('')}</div></div></div><div id="br"><div class="bqf"><button class="bqgo" onclick="bSubmit()">Check</button></div></div></div>`;
 /* each gap gets its width once, from the answer, so the sentence never moves while typing */
 {const m=document.createElement('span');m.style.cssText='position:absolute;visibility:hidden;white-space:pre';$('#bt').append(m);const gs=tok.filter(x=>typeof x==='object');document.querySelectorAll('#bt .gap input').forEach((el,k)=>{const w=Math.max(...gs[k].m.split('/').map(a=>{m.textContent=a.trim();return m.offsetWidth}));el.style.setProperty('--w',`max(2.8em,calc(${w}px + .35em))`)});m.remove()}
 const ins=[...document.querySelectorAll('#bt .gap input')];
@@ -1539,10 +1542,10 @@ function bSubmit(){const b=B;if(!b||b.cur.done)return;const c=b.cur;c.done=true;
 const el=Math.min(c.total,Date.now()-c.t0),secs=Math.round(el/1000),frac=Math.max(0,1-el/c.total);
 const gaps=c.tok.filter(x=>typeof x==='object'),els=document.querySelectorAll('#bt .gap'),mistakes=[];let ok=0;
 gaps.forEach((g,i)=>{const inp=els[i].querySelector('input'),v=inp.value.trim();inp.disabled=true;const fix=g.m.split('/').map(x=>x.trim()).find(a=>typoOk(g.g,a,v));if(g.m.split('/').some(x=>x.trim().toLowerCase()===v.toLowerCase())){ok++;els[i].classList.add('ok')}else if(fix){ok++;els[i].classList.add('ok','typo');els[i].dataset.fix='typo: '+g.g+fix}else{els[i].classList.add('wrong');mistakes.push({gap:i,given:g.g,typed:v,correct:g.g+g.m})}});
-const perfect=!mistakes.length;b.streak=perfect?b.streak+1:0;b.max=Math.max(b.max,b.streak);
+const perfect=!mistakes.length;b.streak=perfect?b.streak+1:0;b.max=Math.max(b.max,b.streak);{const k=document.getElementById('bsk');if(k)k.textContent='🔥 '+b.streak}
 b.res.push({ok,total:gaps.length,mistakes:mistakes.map(m=>({...m,why:why(c,m)}))});
 const plain=c.it.t.replace(/\{[^|{}]*\|[^{}]*\}/g,'').replace(/\s+/g,' ').trim();
-const at={id:Date.now()+'-'+D.me,user:D.me,testId:'blitz-'+c.it.i,testTitle:'Blitz · '+plain.slice(0,30),ts:Date.now(),secs,total:gaps.length,correct:ok,mistakes};
+const at={id:Date.now()+'-'+D.me,user:D.me,rid:b.rid,testId:'blitz-'+c.it.i,testTitle:'Blitz · '+plain.slice(0,30),ts:Date.now(),secs,total:gaps.length,correct:ok,mistakes};
 D.attempts.push(at);save();push('attempts',at);
 const full=c.tok.map(x=>typeof x==='string'?x:x.g+x.m).join('').replace(/\s+/g,' ');
 document.querySelectorAll('#bt .gap.wrong').forEach(e=>e.tabIndex=0);
@@ -1553,7 +1556,7 @@ function bqMiss(){const el=document.getElementById('bqx');if(!el||!B||!B.res.len
 el.innerHTML=[...B.res[B.res.length-1].mistakes].sort((a,b)=>a.gap-b.gap).map(m=>`<li>${m.typed?`<s>${esc(m.given+m.typed)}</s>`:'<em>left empty</em>'}<span class="w">${esc(m.given)}<b>${esc(m.correct.slice(m.given.length))}</b></span>${m.why?`<small>${m.why}</small>`:''}</li>`).join('')}
 function bGo(){if(!B)return;clearTimeout(B.to);B.n++;bNext()}
 function bEnd(){if(!B)return;bz();const t=B.res.reduce((s,r)=>s+r.total,0),ok=B.res.reduce((s,r)=>s+r.ok,0),miss=B.res.flatMap(r=>r.mistakes);
-const gain=B.res.reduce((s,r)=>s+bpXp(r.ok,r.total),0);
+const gain=bpSum(D.attempts.filter(a=>a.user===D.me&&a.rid===B.rid));
 app.innerHTML=`<div class="card" style="text-align:center"><div class="big">${t?Math.round(ok/t*100):0}%</div><p><b>${ok}/${t}</b> gaps correct · ${B.res.length} item${B.res.length===1?'':'s'} · best streak 🔥 ${B.max}</p><p style="font-size:28px;font-weight:700;color:var(--acc)">+${gain} XP</p>${miss.length?'<p class="mut">Missed:</p><div>'+miss.map(xpl).join('')+'</div>':'<p class="mut">Flawless.</p>'}<p style="margin-top:20px"><button onclick="bStart()">Again</button> <button class="g" onclick="R.blitz()">Done</button></p></div>`;B=null}
 // ----- Präpositionen mode -----
 // [prep, code, text]  code: A/D/G = fixed case, WA/WD = two-way (Wohin?/Wo?), VA/VD = fixed with a verb. [prep] becomes a half-word gap when "Preposition + article" is on.
@@ -3705,7 +3708,7 @@ else{const k=removed.get(e)||{};if(k.a)at.mistakes.push(k.a);if(r&&k.b)r.mistake
 e.classList.toggle('wrong',!toOk);e.classList.toggle('ok',toOk);e.classList.toggle('over',toOk);
 at.correct+=toOk?1:-1;at.ov=Date.now();
 if(at.per)at.per=[0,1,2,3,4].map(k=>all.slice(k*25,k*25+25).filter(x=>x.classList.contains('ok')).length);
-if(blitz){if(toOk)r.mistakes=r.mistakes.filter(m=>m.gap!==i);r.ok=at.correct;let n=0;for(let j=B.res.length-1;j>=0&&B.res[j].ok===B.res[j].total;j--)n++;B.streak=n;bqMiss();let run=0;B.max=0;B.res.forEach(x=>{run=x.ok===x.total?run+1:0;B.max=Math.max(B.max,run)})}
+if(blitz){if(toOk)r.mistakes=r.mistakes.filter(m=>m.gap!==i);r.ok=at.correct;let n=0;for(let j=B.res.length-1;j>=0&&B.res[j].ok===B.res[j].total;j--)n++;B.streak=n;{const k=document.getElementById('bsk');if(k)k.textContent='🔥 '+n}bqMiss();let run=0;B.max=0;B.res.forEach(x=>{run=x.ok===x.total?run+1:0;B.max=Math.max(B.max,run)})}
 else{const big=document.querySelector('#res .big'),b=document.querySelector('#res b');if(big)big.textContent=Math.round(at.correct/at.total*100)+'%';if(b)b.textContent=at.correct+'/'+at.total;if(typeof renderAtt==='function')renderAtt()}
 save();if(cloud){try{const p=cloud.set('attempts',at);if(p&&p.catch)p.catch(x=>console.warn(x))}catch(x){console.warn(x)}}},true);
 paint()})();
