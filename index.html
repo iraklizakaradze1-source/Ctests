@@ -232,17 +232,12 @@ body.nogl .gw{border-bottom:0;cursor:auto}
 .bqh{display:flex;align-items:center;gap:14px;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
 .bqh .sp{flex:1}
 .bq button.bqend{background:none;border:0;color:var(--mut);padding:6px 2px;font-size:13px;min-height:32px}
-.bqrank{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px;margin:8px 0 14px;padding:0 4px;min-height:40px}
-.bqm{min-width:0;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
-.bqm div{display:flex;justify-content:space-between;gap:8px;white-space:nowrap}.bqm b{color:var(--ink);font-weight:600}
-.bqm i{display:block;height:3px;border-radius:3px;background:var(--line);margin-top:5px;overflow:hidden}
-.bqm i s{display:block;height:100%;background:var(--sk);transition:width .6s}
-.bqc{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 2px rgba(15,20,35,.05),0 18px 40px -24px color-mix(in srgb,var(--skg) 55%,transparent)}
-.bqt{height:3px;background:var(--line);border-radius:16px 16px 0 0;overflow:hidden}
-#bb{height:100%;width:100%;background:var(--sk)}
+.bqc{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 3px rgba(15,20,35,.08)}
+.bqt{height:12px;margin:6px 0 14px;background:var(--line);border-radius:99px;overflow:hidden}
+#bb{height:100%;width:100%;background:var(--sk);border-radius:99px}
 .bqbody{padding:30px 32px}
 #bt{font:21px/2.15 "Iowan Old Style","Palatino Linotype",Charter,Georgia,serif}
-#bt .gap input{width:var(--w,2.8em)!important;min-height:0;font:inherit;font-size:inherit!important;line-height:1.35;height:1.35em;margin:0 1px;padding:0 3px;text-align:left;border-bottom-width:2px;border-radius:4px 4px 0 0;caret-color:var(--skg);transition:background .15s,border-color .15s}
+#bt .gap input{width:var(--w,2.8em)!important;min-height:0;font:inherit;font-size:inherit!important;line-height:1.35;height:1.35em;margin:0;padding:0;text-align:left;border-bottom-width:2px;border-radius:4px 4px 0 0;caret-color:var(--skg);transition:background .15s,border-color .15s}
 #bt .gap:not(.ok):not(.wrong) input{border-bottom:2px solid color-mix(in srgb,var(--ink) 22%,transparent);background:transparent}
 #bt .gap:not(.ok):not(.wrong) input:focus{border-bottom-color:color-mix(in srgb,var(--skg) 75%,var(--ink));background:transparent}
 #br .xp{margin:0 0 6px;padding:6px 10px;font-size:13px;line-height:1.4}
@@ -250,12 +245,18 @@ body.nogl .gw{border-bottom:0;cursor:auto}
 #br{margin-top:14px}
 .bqf{display:flex;align-items:center;justify-content:flex-end;gap:12px;font-size:12px;color:var(--mut)}
 .bqf .bqmsg{margin-right:auto}
-.bq button.bqgo{min-width:104px;height:36px;padding:0 18px;font-size:14px;font-weight:600;border:0;border-radius:9px;background:var(--btn);color:var(--bi)}
+.bqx{list-style:none;margin:18px 0 0;padding:0 6px}
+.bqx li{display:grid;grid-template-columns:1fr 1fr;column-gap:16px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line);font:17px/1.5 "Iowan Old Style","Palatino Linotype",Charter,Georgia,serif;overflow-wrap:anywhere}
+.bqx s{color:var(--mut);text-decoration-color:color-mix(in srgb,var(--bad) 70%,transparent)}
+.bqx em{color:var(--mut);font-size:14px}
+.bqx b{color:var(--ok);font-weight:700}
+.bqx small{grid-column:1/-1;font:12px/1.5 system-ui,sans-serif;color:var(--mut)}
+.bq button.bqgo{min-width:104px;height:36px;padding:0 18px;font-size:14px;font-weight:600;border:0;border-radius:9px;background:var(--sk);color:var(--skf)}
 .bq button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-@media(max-width:640px){.bqbody{padding:20px 16px 14px}#bt{font-size:19px}.bqrank{gap:10px}.bqm .to{display:none}}
+@media(max-width:640px){.bqbody{padding:20px 16px 14px}#bt{font-size:19px}}
 @media(pointer:coarse){.bqf .key{display:none}}
 #kb button{min-height:40px;font-size:14px;border-radius:9px}
-@media(prefers-reduced-motion:reduce){.bqm i s{transition:none}}
+
 </style>
 </head><body>
 <header><button class="g" id="bk" onclick="goBack()" aria-label="Back" title="Back" style="display:none;padding:5px 11px;font-size:18px;line-height:1">←</button><span class="logo" id="logo">C-Test Prep</span><span class="sp"></span><span id="hdr" style="display:flex;gap:8px;align-items:center"></span></header>
@@ -1490,7 +1491,7 @@ const bpChip=([n,g,fg,glow,st],got)=>`<span style="position:relative;display:inl
 function bpBar(xp){const n=Math.min(BP.length,Math.floor(xp/BP_STEP)),W=BP_W,
 /* badge i sits in the middle of slot i, and the line reaches it at exactly (i+1)*BP_STEP XP */
 x=xp<BP_STEP?xp/BP_STEP*W/2:Math.min(BP.length-.5,xp/BP_STEP-.5)*W;
-return`<div style="display:flex;justify-content:space-between;gap:8px"><b>${n?'':bpChip(BP0,true)+' '}${xp.toLocaleString()} XP</b><span class="mut">${n===BP.length?'Battle pass complete':`${(n+1)*BP_STEP-xp} XP to ${BP[n][0]}`}</span></div>
+return`<div style="display:flex;justify-content:space-between;gap:8px"><b>${xp.toLocaleString()} XP</b><span class="mut">${n===BP.length?'Battle pass complete':`${(n+1)*BP_STEP-xp} XP to ${BP[n][0]}`}</span></div>
 <div class="bpt" style="overflow-x:auto;padding:4px 0"><div style="position:relative;width:${W*BP.length}px;height:156px;display:flex">
 <div style="position:absolute;left:0;top:74px;width:${W*(BP.length-.5)}px;height:8px;border-radius:4px;background:var(--line)"></div><div style="position:absolute;left:0;top:74px;width:${x}px;height:8px;border-radius:4px;background:var(--acc)"></div>
 ${BP.map((t,i)=>{const up=i%2===0,got=i<n,c=got?'var(--acc)':'var(--line)';return`<div style="width:${W}px;position:relative">
@@ -1505,7 +1506,7 @@ function bpEquip(i){if(i>=bpUnlocked())return;try{localStorage.setItem('bpSkin:'
 const bpVars=()=>{const t=BP[bpSkin()]||BP0;return`--sk:linear-gradient(90deg,${t[1]});--skg:${t[3]};--skf:${t[2]}`};
 /* scroll the track so the end of the filled line is in view */
 function bpScroll(){const t=document.querySelector('.bpt');if(t)t.scrollLeft=Math.max(0,bpTotal()/BP_STEP*BP_W-t.clientWidth/2)}
-R.blitz=function(){bz();B=null;app.innerHTML=`<div style="max-width:760px;margin:32px auto;text-align:center"><h1>⚡ Blitz</h1><div class="card" style="text-align:left">${bpBar(bpTotal())}<div class="mut" style="font-size:12px;text-align:center">Tap an unlocked badge to use its colour in the game</div></div><p><button onclick="bStart()" style="min-width:140px;font-size:15px;font-weight:600;padding:9px 28px;border-radius:9px">Play</button></p></div>`;bpScroll()};
+R.blitz=function(){bz();B=null;app.innerHTML=`<div style="max-width:760px;margin:32px auto;text-align:center"><h1>⚡ Blitz</h1><div class="card" style="text-align:left">${bpBar(bpTotal())}<div class="mut" style="font-size:12px;text-align:center">Tap an unlocked badge to use its colour in the game</div></div><p><button onclick="bStart()" style="min-width:140px;font-size:15px;font-weight:600;padding:9px 28px;border-radius:9px">Play</button></p></div>`;bpScroll();bpCelebrate()};
 /* Blitz is short and fast: at most 8 gaps and 200 characters. Longer items stay in BLITZ (ids are positions) but are never picked. */
 /* a lone sentence with more than 2 gaps gives too little to go on */
 const bShort=t=>(t.match(/\{/g)||[]).length<=(/[.!?:]["“”]?\s+[{A-ZÄÖÜ„]/.test(t)?8:2)&&t.replace(/\{([^|{}]*)\|([^{}]*)\}/g,(_,a,m)=>a+m.split('/')[0]).length<=200;
@@ -1520,17 +1521,16 @@ const t=document.createElement('div');t.className='bqw top';t.setAttribute('role
 let dots='';for(let k=0;k<70;k++)dots+=`<i style="left:${Math.random()*100}%;--x:${Math.random()*140-70}px;--r:${Math.random()*900-450}deg;animation-delay:${.2+Math.random()}s;animation-duration:${2+Math.random()*1.4}s"></i>`;
 t.innerHTML=dots+`<span style="background:linear-gradient(110deg,${g});color:${fg}">★ ${name}</span>`;
 document.body.append(w,t);lvlSound(i<4?1:i<8?2:3);setTimeout(()=>{w.remove();t.remove()},4400)}
-/* badge strip above the question: equipped badge, XP towards the next one */
-function bqRank(gain){const el=document.getElementById('bqr');if(!el)return;const xp=bpTotal(),n=bpUnlocked(),max=n===BP.length,have=xp%BP_STEP;
-if(B&&n>B.lv){B.lv=n;el.closest('.bq').style.cssText=bpVars();bqWave(n-1)}
-el.innerHTML=`${n?bpChip(BP[bpSkin()],true):bpChip(BP0,true)}<span class="bqm"><div><b>${xp.toLocaleString()} XP${gain?` · +${gain}`:''}</b><span>${max?'All badges earned':`${BP_STEP-have}<span class="to"> XP</span> to go`}</span></div><i><s style="width:${max?100:have/BP_STEP*100}%"></s></i></span>${max?'<span></span>':bpChip(BP[n],false)}`}
-function bStart(){bz();B={lv:bpUnlocked(),q:[],n:0,streak:0,max:0,res:[],iv:null,to:null,mode:'smart',recent:[]};bNext()}
+/* new badges light up on the Blitz menu only, never during a round */
+const bpSeen=v=>{try{const k='bpSeen:'+D.me;if(v!==undefined)localStorage.setItem(k,v);const s=localStorage.getItem(k);return s===null?null:+s}catch(e){return null}};
+function bpCelebrate(){const n=bpUnlocked(),seen=bpSeen();if(seen!==null&&n>seen)bqWave(n-1);bpSeen(n)}
+function bStart(){bz();if(bpSeen()===null)bpSeen(bpUnlocked());B={skin:bpVars(),q:[],n:0,streak:0,max:0,res:[],iv:null,to:null,mode:'smart',recent:[]};bNext()}
 function bNext(){if(!B)return;if(B.n>=B.q.length){if(B.mode==='smart')B.q.push(bPick());else{const nq=bQueue(),last=B.q[B.q.length-1];if(nq.length>1&&nq[0].i===last.i)nq.push(nq.shift());B.q=B.q.concat(nq)}}
 const it=B.q[B.n],tok=parse({text:it.t}),g=tok.filter(x=>typeof x==='object').length;
 B.cur={it,tok,g,total:(it.i>=KFROM?g*6+5:g*5+4)*1000,t0:Date.now(),done:false};
-app.innerHTML=`<div class="bq" style="${bpVars()}"><div class="bqh"><span>Item ${B.n+1}</span><span>🔥 ${B.streak}</span><span class="sp"></span><span><span id="bc">0</span> s</span><button class="bqend" onclick="bEnd()">End round</button></div><div class="bqrank" id="bqr"></div><div class="bqc"><div class="bqt"><div id="bb"></div></div><div class="bqbody"><div class="txt" id="bt">${tok.map(x=>typeof x==='string'?esc(x):`<span class="gap" data-c="${esc(x.g+x.m)}">${esc(x.g)}<input autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></span>`).join('')}</div></div></div><div id="br"><div class="bqf"><button class="bqgo" onclick="bSubmit()">Check</button></div></div></div>`;
-bqRank();
-document.querySelectorAll('#bt .gap input').forEach(el=>el.addEventListener('input',()=>{el.style.setProperty('--w','0px');const w=el.scrollWidth;el.style.setProperty('--w',el.value?`max(2.8em,${w+6}px)`:'2.8em')}));
+app.innerHTML=`<div class="bq" style="${B.skin}"><div class="bqh"><span><span id="bc">0</span> s</span><span class="sp"></span><button class="bqend" onclick="bEnd()">End round</button></div><div class="bqt"><div id="bb"></div></div><div class="bqc"><div class="bqbody"><div class="txt" id="bt">${tok.map(x=>typeof x==='string'?esc(x):`<span class="gap" data-c="${esc(x.g+x.m)}">${esc(x.g)}<input autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></span>`).join('')}</div></div></div><div id="br"><div class="bqf"><button class="bqgo" onclick="bSubmit()">Check</button></div></div></div>`;
+/* each gap gets its width once, from the answer, so the sentence never moves while typing */
+{const m=document.createElement('span');m.style.cssText='position:absolute;visibility:hidden;white-space:pre';$('#bt').append(m);const gs=tok.filter(x=>typeof x==='object');document.querySelectorAll('#bt .gap input').forEach((el,k)=>{const w=Math.max(...gs[k].m.split('/').map(a=>{m.textContent=a.trim();return m.offsetWidth}));el.style.setProperty('--w',`max(2.8em,calc(${w}px + .35em))`)});m.remove()}
 const ins=[...document.querySelectorAll('#bt .gap input')];
 ins.forEach((el,i)=>{el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ins[i+1]?ins[i+1].focus():bSubmit()}else if(e.key===' '||e.key==='ArrowRight'){if(ins[i+1]){e.preventDefault();ins[i+1].focus()}}else if(e.key==='Backspace'&&!el.value&&ins[i-1]){e.preventDefault();ins[i-1].focus()}else if(e.key==='ArrowLeft'&&ins[i-1]&&el.selectionStart===0)ins[i-1].focus()}});
 ins[0].focus();const c=B.cur;
@@ -1545,15 +1545,16 @@ const plain=c.it.t.replace(/\{[^|{}]*\|[^{}]*\}/g,'').replace(/\s+/g,' ').trim()
 const at={id:Date.now()+'-'+D.me,user:D.me,testId:'blitz-'+c.it.i,testTitle:'Blitz · '+plain.slice(0,30),ts:Date.now(),secs,total:gaps.length,correct:ok,mistakes};
 D.attempts.push(at);save();push('attempts',at);
 const full=c.tok.map(x=>typeof x==='string'?x:x.g+x.m).join('').replace(/\s+/g,' ');
-const gain=bpXp(ok,gaps.length),bar=document.querySelector('.bqm s'),from=bar?bar.style.width:'';
-bqRank(gain);const nb=document.querySelector('.bqm s');if(nb&&from){const to=nb.style.width;nb.style.width=from;nb.offsetWidth;nb.style.width=to}
 document.querySelectorAll('#bt .gap.wrong').forEach(e=>e.tabIndex=0);
-$('#br').innerHTML=`<div class="bqf"><button class="bqgo" onclick="bGo()">Next</button></div>`}
+$('#br').innerHTML=`<div class="bqf"><button class="bqgo" onclick="bGo()">Next</button></div><ul class="bqx" id="bqx" aria-label="Your mistakes"></ul>`;bqMiss()}
 document.addEventListener('keydown',e=>{if(B&&B.cur&&B.cur.done&&!e.repeat&&(e.key===' '||e.key==='Enter')&&Date.now()-B.cur.doneAt>300){e.preventDefault();bGo()}});
+/* quiet list of this item's mistakes: what you wrote, then the right word with the missing part marked */
+function bqMiss(){const el=document.getElementById('bqx');if(!el||!B||!B.res.length)return;
+el.innerHTML=[...B.res[B.res.length-1].mistakes].sort((a,b)=>a.gap-b.gap).map(m=>`<li>${m.typed?`<s>${esc(m.given+m.typed)}</s>`:'<em>left empty</em>'}<span class="w">${esc(m.given)}<b>${esc(m.correct.slice(m.given.length))}</b></span>${m.why?`<small>${m.why}</small>`:''}</li>`).join('')}
 function bGo(){if(!B)return;clearTimeout(B.to);B.n++;bNext()}
 function bEnd(){if(!B)return;bz();const t=B.res.reduce((s,r)=>s+r.total,0),ok=B.res.reduce((s,r)=>s+r.ok,0),miss=B.res.flatMap(r=>r.mistakes);
-const gain=B.res.reduce((s,r)=>s+bpXp(r.ok,r.total),0),xp=bpTotal(),lv=x=>Math.min(BP.length,Math.floor(x/BP_STEP)),won=BP.slice(lv(Math.max(0,xp-gain)),lv(xp));
-app.innerHTML=`<div class="card" style="text-align:center"><div class="big">${t?Math.round(ok/t*100):0}%</div><p><b>${ok}/${t}</b> gaps correct · ${B.res.length} item${B.res.length===1?'':'s'} · best streak 🔥 ${B.max}</p><p style="font-size:28px;font-weight:700;color:var(--acc)">+${gain} XP</p>${won.map(t=>`<p>${bpChip(t,true)} unlocked!</p>`).join('')}<div style="text-align:left;margin:12px 0">${bpBar(xp)}</div>${miss.length?'<p class="mut">Missed:</p><div>'+miss.map(xpl).join('')+'</div>':'<p class="mut">Flawless.</p>'}<p style="margin-top:20px"><button onclick="bStart()">Again</button> <button class="g" onclick="R.blitz()">Done</button></p></div>`;bpScroll();B=null}
+const gain=B.res.reduce((s,r)=>s+bpXp(r.ok,r.total),0);
+app.innerHTML=`<div class="card" style="text-align:center"><div class="big">${t?Math.round(ok/t*100):0}%</div><p><b>${ok}/${t}</b> gaps correct · ${B.res.length} item${B.res.length===1?'':'s'} · best streak 🔥 ${B.max}</p><p style="font-size:28px;font-weight:700;color:var(--acc)">+${gain} XP</p>${miss.length?'<p class="mut">Missed:</p><div>'+miss.map(xpl).join('')+'</div>':'<p class="mut">Flawless.</p>'}<p style="margin-top:20px"><button onclick="bStart()">Again</button> <button class="g" onclick="R.blitz()">Done</button></p></div>`;B=null}
 // ----- Präpositionen mode -----
 // [prep, code, text]  code: A/D/G = fixed case, WA/WD = two-way (Wohin?/Wo?), VA/VD = fixed with a verb. [prep] becomes a half-word gap when "Preposition + article" is on.
 const PG={A:['für','durch','gegen','ohne','um','bis'],D:['aus','bei','mit','nach','seit','von','zu','gegenüber','ab','außer'],W:['an','auf','hinter','in','neben','über','unter','vor','zwischen'],G:['wegen','trotz','während','statt','innerhalb','außerhalb']};
@@ -3704,7 +3705,7 @@ else{const k=removed.get(e)||{};if(k.a)at.mistakes.push(k.a);if(r&&k.b)r.mistake
 e.classList.toggle('wrong',!toOk);e.classList.toggle('ok',toOk);e.classList.toggle('over',toOk);
 at.correct+=toOk?1:-1;at.ov=Date.now();
 if(at.per)at.per=[0,1,2,3,4].map(k=>all.slice(k*25,k*25+25).filter(x=>x.classList.contains('ok')).length);
-if(blitz){if(toOk)r.mistakes=r.mistakes.filter(m=>m.gap!==i);r.ok=at.correct;let n=0;for(let j=B.res.length-1;j>=0&&B.res[j].ok===B.res[j].total;j--)n++;B.streak=n;bqRank();let run=0;B.max=0;B.res.forEach(x=>{run=x.ok===x.total?run+1:0;B.max=Math.max(B.max,run)})}
+if(blitz){if(toOk)r.mistakes=r.mistakes.filter(m=>m.gap!==i);r.ok=at.correct;let n=0;for(let j=B.res.length-1;j>=0&&B.res[j].ok===B.res[j].total;j--)n++;B.streak=n;bqMiss();let run=0;B.max=0;B.res.forEach(x=>{run=x.ok===x.total?run+1:0;B.max=Math.max(B.max,run)})}
 else{const big=document.querySelector('#res .big'),b=document.querySelector('#res b');if(big)big.textContent=Math.round(at.correct/at.total*100)+'%';if(b)b.textContent=at.correct+'/'+at.total;if(typeof renderAtt==='function')renderAtt()}
 save();if(cloud){try{const p=cloud.set('attempts',at);if(p&&p.catch)p.catch(x=>console.warn(x))}catch(x){console.warn(x)}}},true);
 paint()})();
