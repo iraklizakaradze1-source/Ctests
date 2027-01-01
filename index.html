@@ -296,7 +296,6 @@ const cap=u=>`<span style="text-transform:capitalize">${esc(u)}</span>`;
 return`<div class="lab" style="padding-left:0">Leaderboard</div><div style="display:flex;gap:18px;flex-wrap:wrap;margin:4px 0 10px">${S.map((x,i)=>`<div><span style="font-size:22px;font-weight:600">${crowns[i]?'👑 ':''}${crowns[i]}</span> <span class="mut">${cap(x.u)}</span></div>`).join('')}</div>
 <table><tr><th>Category</th>${S.map(x=>`<th>${cap(x.u)}</th>`).join('')}</tr>${cats.map((c,r)=>`<tr><td>${c[0]}${c[1]?`<div class="mut" style="font-size:12px">${c[1]}</div>`:''}</td>${S.map((x,i)=>`<td class="${win[r]===i?'win':''}">${win[r]===i?'👑 ':''}${c[2](x)}</td>`).join('')}</tr>`).join('')}</table>
 <p class="mut" style="font-size:12px;margin:8px 0 0">A crown goes to the clear leader of a category. Ties and categories without enough data get none. Time is tracked since this version was first opened; improvement needs 4+ attempts.</p><p class="mut" style="font-size:12px;margin:4px 0 0">${cloudOk?'☁ Synced across devices':'⚠ Cloud not connected – showing this device only'}</p>
-<details style="margin-top:12px"><summary>Progress charts</summary><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:8px">${S.map(x=>`<div><h3>${cap(x.u)}</h3><div class="lab" style="padding-left:0">Minutes per day · 14 days</div>${barSvg(x.u)}<div class="lab" style="padding-left:0">Accuracy per attempt · line = avg of 5</div>${trendSvg(x.s.A)}</div>`).join('')}</div></details>
 <details style="margin-top:10px"><summary>Head to head, best accuracy per test</summary><table style="margin-top:6px"><tr><th>Test</th>${USERS.map(u=>`<th>${cap(u)}</th>`).join('')}</tr>${tests().map(t=>{const v=USERS.map(u=>tstat(u,t.id).n?best(u,t.id):-1),mx=Math.max(...v),w=v.filter(x=>x>=0).length>1&&v.filter(x=>x===mx).length===1?v.indexOf(mx):-1;return`<tr><td>${esc(t.title)}</td>${v.map((x,i)=>`<td class="${w===i?'win':''}">${w===i?'👑 ':''}${x<0?'–':Math.round(x*100)+'%'}</td>`).join('')}</tr>`}).join('')}</table></details>`}
 function hdr(){$('#hdr').innerHTML=D.me?`<div class="dd"><button class="g" onclick="tm(event,'tasks')">Tasks ▾</button><div class="menu s" id="m-tasks" style="width:min(340px,calc(100vw - 24px))"></div></div><div class="dd"><button class="g" onclick="tm(event,'lb')">Leaderboard ▾</button><div class="menu" id="m-lb"></div></div><div class="dd"><button class="pill" onclick="tm(event,'acc')"><span class="av">${D.me[0]}</span>${D.me} ▾</button><div class="menu s" id="m-acc"><div class="lab">Switch account</div>${USERS.map(u=>`<div class="mi ${u===D.me?'on':''}" onclick="sw('${u}')"><span class="av">${u[0]}</span>${u}${u===D.me?' ✓':''}</div>`).join('')}<div class="lab">More</div><div class="mi" onclick="go('subject')">Switch subject</div><div class="mi" onclick="go('stats')">Statistics</div>${D.subj==='math'?`<div class="mi" onclick="go('mtrack')">Targeted practice</div>`:''}<div class="mi" onclick="go('add')">Add a C-test</div><div class="lab">Cloud sync: ${cloud?(cloudOk?'on · German + Math':'connecting…'):'off'}</div></div></div>`:''}
 function tm(e,id){e.stopPropagation();const m=$('#m-'+id),was=m.classList.contains('open');cm();if(!was){if(id==='lb'){lbSec=isMV(view)?'m':'g';m.innerHTML=lbHtml()}if(id==='tasks')m.innerHTML='<div class="lab">Other tasks</div>'+tests().filter(t=>t.cat==='task').map(t=>`<div class="mi" style="text-transform:none" onclick="openTest('${t.id}')">${esc(t.title)}</div>`).join('');m.classList.add('open')}}
@@ -345,9 +344,9 @@ const onlyDW=lf.g.length===1&&lf.g[0]===DWG;
 $('#lr').innerHTML=!r.length?'<div class="mut" style="padding:18px">No texts match. Clear a filter to see more.</div>':!onlyDW?r.map(row).join(''):Object.entries(DWSUBS).map(([k,l])=>{const x=r.filter(y=>dwTopic(y.t)===k);return x.length?`<h3 class="fhead">${l}</h3><div>${x.map(row).join('')}</div>`:''}).join('')}
 const R={
 users(){app.innerHTML=`<div style="text-align:center;margin-top:40px"><h1>Wer übt heute?</h1><p class="mut">Choose your profile</p></div><div class="users">${USERS.map(u=>`<div class="ucard" onclick="D.me='${u}';save();go('subject')"><div class="av">${u[0]}</div><h3>${u}</h3></div>`).join('')}</div>`},
-subject(){const nm=esc(D.me[0].toUpperCase()+D.me.slice(1));app.innerHTML=`<div style="text-align:center;margin-top:40px"><h1>Hallo, ${nm}.</h1><p class="mut">What do you want to practice?</p></div><div class="users"><div class="ucard" onclick="D.subj='de';save();go('home')"><div style="font-size:52px;line-height:1;margin-bottom:12px">🇩🇪</div><h3>Deutsch</h3><p class="mut" style="margin:4px 0 0">C-Tests, Blitz, Plurals</p></div><div class="ucard" onclick="D.subj='math';save();go('home')"><div style="font-size:52px;line-height:1;margin-bottom:12px">∑</div><h3>Mathe</h3><p class="mut" style="margin:4px 0 0">Math practice tests</p></div></div>`},
+subject(){const nm=esc(D.me[0].toUpperCase()+D.me.slice(1));app.innerHTML=`<div style="text-align:center;margin-top:40px"><h1>Hallo, ${nm}.</h1><p class="mut">What do you want to practice?</p></div><div class="users"><div class="ucard" onclick="D.subj='de';save();go('home')"><div style="font-size:52px;line-height:1;margin-bottom:12px">🇩🇪</div><h3>Deutsch</h3><p class="mut" style="margin:4px 0 0">C-Tests, Blitz, Progress</p></div><div class="ucard" onclick="D.subj='math';save();go('home')"><div style="font-size:52px;line-height:1;margin-bottom:12px">∑</div><h3>Mathe</h3><p class="mut" style="margin:4px 0 0">Math practice tests</p></div></div>`},
 home(){if(D.subj!=='de'&&D.subj!=='math')return go('subject');const de=D.subj==='de',nm=esc(D.me[0].toUpperCase()+D.me.slice(1)),sw=`<button class="g" style="float:right;margin-top:6px" onclick="go('subject')">Switch subject</button>`;
-app.innerHTML=sw+`<h1>Hallo, ${nm}.</h1>`+(de?`<div class="lab" style="padding-left:0">🇩🇪 Deutsch</div><div class="grid" style="margin-bottom:24px"><div class="card tile" onclick="go('list')"><h2>C-Tests</h2><p class="mut">${ctests().length} test${ctests().length>1?'s':''} available</p></div><div class="card tile" onclick="go('blitz')"><h2>⚡ Blitz</h2><p class="mut">Endless quick rounds, timed</p></div><div class="card tile" onclick="go('plural')"><h2>🧩 Plurals</h2><p class="mut">Singular → plural, common nouns</p></div><div class="card tile" onclick="go('fc')"><h2>🃏 Flashcards</h2><p class="mut">English → German, Der kleine Prinz</p></div><div class="card tile" onclick="go('tips')"><h2>💡 Hints &amp; Tricks</h2><p class="mut">Which word fits these letters</p></div><div class="card tile" onclick="go('diag')"><h2>🩺 Diagnostics</h2><p class="mut">One timed test per day</p></div>`:`<div class="lab" style="padding-left:0">∑ Mathe</div><div class="grid"><div class="card tile" onclick="go('math')"><h2>Math tests</h2><p class="mut">${MATH.length} test${MATH.length>1?'s':''} available</p></div><div class="card tile" onclick="go('mtrack')"><h2>Targeted practice</h2><p class="mut">Pick topics, drill your weak spots</p></div><div class="card tile" onclick="go('mroad')"><h2>Lernplan</h2><p class="mut">20-day study plan</p></div></div>`)},
+app.innerHTML=sw+`<h1>Hallo, ${nm}.</h1>`+(de?`<div class="lab" style="padding-left:0">🇩🇪 Deutsch</div><div class="grid" style="margin-bottom:24px"><div class="card tile" onclick="go('list')"><h2>C-Tests</h2><p class="mut">${ctests().length} test${ctests().length>1?'s':''} available</p></div><div class="card tile" onclick="go('blitz')"><h2>⚡ Blitz</h2><p class="mut">Endless quick rounds, timed</p></div><div class="card tile" data-hidden="plural" style="display:none" onclick="go('plural')"><h2>🧩 Plurals</h2><p class="mut">Singular → plural, common nouns</p></div><div class="card tile" data-hidden="fc" style="display:none" onclick="go('fc')"><h2>🃏 Flashcards</h2><p class="mut">English → German, Der kleine Prinz</p></div><div class="card tile" data-hidden="tips" style="display:none" onclick="go('tips')"><h2>💡 Hints &amp; Tricks</h2><p class="mut">Which word fits these letters</p></div><div class="card tile" onclick="go('diag')"><h2>🩺 Diagnostics</h2><p class="mut">One timed test per day</p></div><div class="card tile" onclick="go('stats')"><h2>📈 Progress</h2><p class="mut">Charts, trends and weak words</p></div>`:`<div class="lab" style="padding-left:0">∑ Mathe</div><div class="grid"><div class="card tile" onclick="go('math')"><h2>Math tests</h2><p class="mut">${MATH.length} test${MATH.length>1?'s':''} available</p></div><div class="card tile" onclick="go('mtrack')"><h2>Targeted practice</h2><p class="mut">Pick topics, drill your weak spots</p></div><div class="card tile" onclick="go('mroad')"><h2>Lernplan</h2><p class="mut">20-day study plan</p></div></div>`)},
 list(){app.innerHTML=`<h1>C-Tests</h1><div class="ftop"><input class="t" id="q" type="search" aria-label="Search" placeholder="Search title, source or text…" value="${esc(lf.q)}" oninput="lf.q=this.value;LR()" autocomplete="off"><button class="g" id="fbtn" aria-haspopup="dialog" onclick="document.getElementById('fdlg').showModal()">Filters</button></div><dialog id="fdlg" aria-label="Filters" onclick="if(event.target===this)this.close()"><div class="fin"><div class="flab">Source</div><div class="frow" id="gf" role="group" aria-label="Source"></div><div id="sub" hidden></div><div class="flab">Worked on</div><div class="frow" id="yd" role="group" aria-label="Worked on"></div><div class="flab">Mark</div><div class="frow" id="mk" role="group" aria-label="Mark"></div><div class="flab">Sort by</div><div class="frow" id="so" role="group" aria-label="Sort by"></div><div class="ffoot"><button class="g" onclick="setF('all')">Reset</button><button id="fshow" onclick="document.getElementById('fdlg').close()"></button></div></div></dialog><div id="of"></div><div class="card" id="lr" style="padding:8px"></div>`;LR()},
 test(){const t=T.test;app.innerHTML=`<div class="bar"><div class="clock" id="clk">${t.cat==='diag'?'25:00':'0:00'}</div><div class="btns"><button id="st" onclick="start()">Start</button><button id="ck" onclick="check()" disabled>Check</button><button class="g" onclick="openTest('${t.id}')">Retry</button><button class="g" id="nxt" onclick="nextTest()">Next ▸</button></div></div><div class="card"><div class="src">Source: ${esc(t.source)}</div><h2>${esc(t.title)}</h2>${T.why?`<p class="mut" style="margin:0 0 8px">${T.why}</p>`:''}<div class="wrap"><div class="txt blur" id="txt">${T.tok.map(x=>typeof x==='string'?esc(x):`<span class="gap" data-c="${esc(gAns(x))}">${esc(x.g)}<input disabled autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></span>`).join('')}</div><div class="ov" id="ov">Press Start to show the text</div></div><div id="edbtn" style="margin-top:14px"><button class="g" id="edb" onclick="edStart()">✎ Edit gaps</button></div><div id="edit" style="display:none"><p class="mut" style="margin:0 0 6px">Tap a word to make it a gap. Tap a gap to change its answers or remove it.</p><div class="edtxt" id="edtxt"></div><div id="ep" style="display:none"></div></div><div id="res"></div></div><div class="card" id="att"></div>`;
 document.querySelectorAll('.gap input').forEach((el,i,all)=>{el.onkeydown=e=>{if(e.key==='Backspace'&&!el.value&&all[i-1]){e.preventDefault();all[i-1].focus()}else if((e.key===' '||e.key==='Enter'||e.key==='ArrowRight')&&all[i+1]){e.preventDefault();all[i+1].focus()}else if(e.key==='ArrowLeft'&&all[i-1]&&el.selectionStart===0)all[i-1].focus()}})},
@@ -1039,107 +1038,7 @@ const BLITZ=[["v", "Ich suche eine {bil|lige} Wohnung, weil ich wenig {Ge|ld} ha
 ["v", "Bei Rot muss man an der Ampel {ste|hen} bleiben.", ""],
 ["v", "Ich habe den Zug verpasst, weil ich {versc|hlafen} habe.", "verschlafen = to oversleep"],
 ["v", "Zum Einschlafen zähle ich {Sch|afe}.", ""],
-["v", "Der Leuchtturm zeigt den Schiffen in der Nacht den {We|g}.", ""],
-["v", "Der Bäcker steht schon um drei Uhr {a|uf}.", ""],
-["v", "Im Brief steht oben die {Ansc|hrift} des Empfängers.", ""],
-["v", "Auf den Umschlag klebt man eine {Brief|marke}.", ""],
-["v", "Bei der Post muss ich lange {anst|ehen}.", "anstehen = to queue"],
-["v", "Bitte füllen Sie das Formular {volls|tändig} aus.", ""],
-["v", "Mein Reisepass ist leider {abgel|aufen}.", "ablaufen = to expire"],
-["v", "Das Amt hat nur am Vormittag {geöf|fnet}.", ""],
-["v", "Für den Antrag fehlt noch Ihre {Unters|chrift}.", ""],
-["v", "Nach dem Umzug muss man sich beim Amt {anme|lden}.", ""],
-["v", "Die Miete wird monatlich vom Konto {abge|bucht}.", "abbuchen = to debit"],
-["v", "Am Automaten kann man Geld {abh|eben}.", "Geld abheben = to withdraw"],
-["v", "Ich habe die Rechnung per {Überw|eisung} bezahlt.", ""],
-["v", "Im Angebot sind die Erdbeeren heute sehr {gün|stig}.", ""],
-["v", "Die Milch ist sauer, sie ist wohl {verd|orben}.", ""],
-["v", "Vergiss die {Einkau|fsliste} nicht auf dem Küchentisch!", ""],
-["v", "Für den Kuchen brauche ich Mehl, Zucker und {But|ter}.", ""],
-["v", "Das Wasser {ko|cht}, du kannst die Nudeln hineingeben.", ""],
-["v", "Das Messer ist {stu|mpf}, ich muss es schärfen.", "stumpf = blunt"],
-["v", "Der Braten ist im Ofen leider {angeb|rannt}.", ""],
-["v", "Zum Essen benutzt man Messer und {Ga|bel}.", ""],
-["v", "Nach der Feier ist die Küche sehr {schm|utzig}.", ""],
-["v", "Bitte decke schon mal den {Ti|sch}.", "den Tisch decken = to set the table"],
-["v", "Er hat sich beim Skifahren das Bein {gebr|ochen}.", ""],
-["v", "Die Wunde muss der Arzt {nä|hen}.", ""],
-["v", "Sie ist {erkä|ltet} und muss ständig niesen.", ""],
-["v", "Bei Notfällen ruft man einen {Kranke|nwagen}.", ""],
-["v", "Nach der Grippe fühle ich mich noch {sch|wach}.", ""],
-["v", "Rauchen schadet der {Gesun|dheit}.", "schaden + Dativ"],
-["v", "Gute {Bess|erung}!", "said to someone who is ill"],
-["v", "Vor dem Laufen sollte man sich {aufw|ärmen}.", ""],
-["v", "Im Schwimmbad springt er vom {Sprun|gturm}.", ""],
-["v", "Unser Trainer ist streng, aber {ger|echt}.", "gerecht = fair"],
-["v", "Das Spiel endete {unents|chieden}.", "a draw"],
-["v", "Sie hat beim Marathon den ersten Platz {bel|egt}.", ""],
-["v", "Beim Wandern haben wir uns im Wald {ver|irrt}.", ""],
-["v", "Am Lagerfeuer erzählen wir uns {Gesch|ichten}.", ""],
-["v", "Im Zelt schlafe ich in meinem {Schla|fsack}.", ""],
-["v", "Der Zug nach Hamburg fährt von {Gl|eis} sieben ab.", ""],
-["v", "Auf der Autobahn gibt es wieder einen langen {St|au}.", ""],
-["v", "Vor der Fahrt muss ich noch {tan|ken}.", ""],
-["v", "Ohne {Führer|schein} darf man nicht Auto fahren.", ""],
-["v", "Bitte {ansch|nallen}, wir fahren los!", ""],
-["v", "Er fuhr zu schnell und bekam einen {Straf|zettel}.", ""],
-["v", "An der nächsten Haltestelle müssen wir {umst|eigen}.", "umsteigen = to change trains or buses"],
-["v", "Die Fähre bringt uns auf die {In|sel}.", ""],
-["v", "Am Strand vergiss die {Sonne|ncreme} nicht.", ""],
-["v", "Im Hotel geben wir den Schlüssel an der {Reze|ption} ab.", ""],
-["v", "Das Zimmer hat einen Blick auf das {Me|er}.", ""],
-["v", "Zum Andenken kaufe ich eine {Post|karte}.", ""],
-["v", "Der Reiseführer zeigt uns die {Sehenswür|digkeiten}.", ""],
-["v", "Bei Gewitter sieht man {Bli|tze} und hört Donner.", ""],
-["v", "Nachts leuchten am Himmel Mond und {Ste|rne}.", ""],
-["v", "Im Herbst ist es morgens oft {neb|lig}.", ""],
-["v", "Der Schnee {schm|ilzt} in der warmen Sonne.", ""],
-["v", "Das Eichhörnchen versteckt {Nü|sse} für den Winter.", ""],
-["v", "Die Kuh auf der Weide gibt {Mi|lch}.", ""],
-["v", "Im Frühling bauen die Vögel ihre {Nes|ter}.", ""],
-["v", "Der Baum wirft im Sommer einen kühlen {Scha|tten}.", ""],
-["v", "Die Blumen brauchen Wasser, sonst {vertr|ocknen} sie.", ""],
-["v", "Abfall gehört in den {Müll|eimer}.", ""],
-["v", "Alte Flaschen bringe ich zum {Cont|ainer}.", ""],
-["v", "Die Kinder müssen um acht ins {Be|tt}.", ""],
-["v", "Meine Oma strickt mir einen warmen {Sc|hal}.", ""],
-["v", "Der Onkel erzählt immer dieselben {Wi|tze}.", ""],
-["v", "Zur Taufe kommt die ganze {Verwand|tschaft}.", ""],
-["v", "Die Zwillinge sehen sich sehr {ähn|lich}.", ""],
-["v", "Er ist ledig, seine Schwester ist {verhe|iratet}.", ""],
-["v", "Wir verstehen uns gut und vertrauen {eina|nder}.", ""],
-["v", "Sie ist sehr {schüc|htern} und spricht wenig mit Fremden.", "schüchtern = shy"],
-["v", "Er teilt nie etwas, er ist ziemlich {gei|zig}.", ""],
-["v", "Wer immer zu spät kommt, ist {unpün|ktlich}.", ""],
-["v", "Sie lacht viel und ist immer gut {gel|aunt}.", ""],
-["v", "Vor dem Zahnarzt bin ich immer {ner|vös}.", ""],
-["v", "Ich bin so hungrig wie ein {B|är}.", ""],
-["v", "Er ist stark wie ein {Lö|we}.", ""],
-["v", "Die Aufgabe ist ein {Kinde|rspiel}.", "child's play"],
-["v", "Jetzt mal Butter bei die {Fis|che}: Kommst du mit?", "idiom: get to the point"],
-["v", "Ich glaube, mich tritt ein {Pf|erd}!", "idiom: I can't believe it"],
-["v", "Du nimmst mich wohl auf den {A|rm}!", "idiom: you're pulling my leg"],
-["v", "Er redet immer um den heißen {Br|ei} herum.", "idiom: beat about the bush"],
-["v", "Das kommt mir spanisch {v|or}.", "idiom: that seems fishy"],
-["v", "Reden ist Silber, Schweigen ist {Go|ld}.", ""],
-["v", "Viele Köche verderben den {Br|ei}.", "too many cooks spoil the broth"],
-["v", "Wer zuerst kommt, {ma|hlt} zuerst.", "first come, first served"],
-["v", "In der Vorlesung mache ich mir {Not|izen}.", ""],
-["v", "Das neue Semester beginnt im {Okt|ober}.", ""],
-["v", "Für die Klausur muss ich viel {ausw|endig} lernen.", "by heart"],
-["v", "Dieses Wort schlage ich im {Wörte|rbuch} nach.", "nachschlagen = to look up"],
-["v", "Kannst du den Satz bitte {wiede|rholen}?", ""],
-["v", "Er hat die Prüfung leider nicht {gesc|hafft}.", ""],
-["v", "Mit einem Stipendium kann sie ihr Studium {finan|zieren}.", ""],
-["v", "Nach dem Abitur will er eine {Ausbi|ldung} machen.", ""],
-["v", "Im Praktikum sammelt man wichtige {Erfah|rungen}.", ""],
-["v", "Der Bildschirm ist schwarz, der Computer ist {abges|türzt}.", ""],
-["v", "Bitte drucken Sie das Dokument zweimal {a|us}.", ""],
-["v", "Das WLAN ist heute sehr {lan|gsam}.", ""],
-["v", "Ich habe dir eine {Nach|richt} geschickt.", ""],
-["v", "Vor dem Schlafen stelle ich mein Handy {st|umm}.", ""],
-["v", "Im Kino kaufen wir eine große Tüte {Pop|corn}.", ""],
-["v", "Nachts ist es draußen {dun|kel}.", ""]];
+["v", "Der Leuchtturm zeigt den Schiffen in der Nacht den {We|g}.", ""]];
 // ----- Blitz follows the C-test gap rules -----
 const CSKIP=new Set('Mina Kabul Marburg Afghanistan Taliban Jonas Max Lisa Anna Meyer Peters Müller Helmreich Einstein Einsteins Moung Yin Erding München Würzburger Caribbean Berlin Wien Köln Hamburg Wismar Deutschland Deutschlands Spanien Italien Europa Zugspitze'.split(' '));
 // compound:last part – only the last part is halved
@@ -2946,6 +2845,54 @@ const acc=A.map(a=>a.correct/a.total),roll=acc.map((_,i)=>{const w=acc.slice(Mat
 return`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Accuracy per attempt">`+[0,.5,1].map(g=>`<line x1="${l}" x2="${W-r}" y1="${Y(g)}" y2="${Y(g)}" style="stroke:var(--line)"/><text x="${l-5}" y="${Y(g)+4}" text-anchor="end" ${T}>${g*100}%</text>`).join('')
 +acc.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p)}" r="2.5" style="fill:var(--acc)" opacity=".4"/>`).join('')
 +`<polyline fill="none" stroke-width="2.5" stroke-linejoin="round" style="stroke:var(--acc)" points="${roll.map((p,i)=>X(i)+','+Y(p)).join(' ')}"/></svg>`}
+
+/* ----- Progress screen ----- */
+/* n = days on screen, off = days back from today */
+const PGR={n:14,off:0,max:14},PGL={n:14,off:0,max:14},/* PGL: the new-texts chart has its own range */PGC={ika:'var(--acc)',gio:'#e8833a'};
+/* grouped bars (or lines) per day, one series per user */
+function pgChart(title,days,ser,unit,line,top,dp=0,sel,note){const F=v=>v.toFixed(dp);const W=800,H=250,L=44,ph=190,n=days.length,slot=(W-L)/n,mx=top||Math.max(dp?1:4,...ser.flatMap(x=>x.v.filter(v=>v!=null))),Y=v=>20+ph*(1-v/mx),T='style="fill:var(--mut);font:12px system-ui,sans-serif"',step=Math.ceil(n/15);
+let g=[0,.25,.5,.75,1].map(f=>`<line x1="${L}" x2="${W}" y1="${Y(f*mx)}" y2="${Y(f*mx)}" style="stroke:var(--line)"/><text x="${L-6}" y="${Y(f*mx)+4}" text-anchor="end" ${T}>${(f*mx).toFixed(dp?2:0)}</text>`).join('');
+ser.forEach((x,j)=>{const tip=(v,i)=>`<title>${x.u} · ${days[i]}: ${F(v)}${unit}</title>`;
+if(line){const pts=x.v.map((v,i)=>v==null?null:[L+(i+.5)*slot,Y(v),v,i]).filter(Boolean);g+=`<polyline fill="none" stroke-width="3" style="stroke:${x.c}" points="${pts.map(q=>q[0]+','+q[1]).join(' ')}"/>`+pts.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="4" style="fill:${x.c}">${tip(q[2],q[3])}</circle>`).join('')}
+else{const bw=slot*.8/ser.length;g+=x.v.map((v,i)=>v?`<rect x="${L+i*slot+slot*.1+j*bw}" y="${Y(v)}" width="${bw}" height="${20+ph-Y(v)}" rx="2" style="fill:${x.c}">${tip(v,i)}</rect>`+(n<=14?`<text x="${L+i*slot+slot*.1+(j+.5)*bw}" y="${Y(v)-4}" text-anchor="middle" ${T}>${F(v)}</text>`:''):'').join('')}});
+g+=days.map((d,i)=>(n-1-i)%step?'':`<text x="${L+(i+.5)*slot}" y="${H-18}" text-anchor="middle" ${T}>${+d.slice(8)}.${+d.slice(5,7)}</text>`).join('');
+const k=days.indexOf(sel),v=k<0?null:ser[0].v[k];
+if(v!=null){const txt=`${+sel.slice(8)}.${+sel.slice(5,7)}: ${+v.toFixed(1)}${unit}${note?note(k):''}`,x=L+(k+.5)*slot,w=txt.length*7.5+16,bx=Math.min(W-w,Math.max(L,x-w/2)),by=Math.max(0,Y(v)-34);
+g+=`<circle cx="${x}" cy="${Y(v)}" r="7" style="fill:none;stroke:var(--ink);stroke-width:2"/><rect x="${bx}" y="${by}" width="${w}" height="24" rx="6" style="fill:var(--ink)"/><text x="${bx+w/2}" y="${by+16}" text-anchor="middle" style="fill:var(--bg);font:600 13px system-ui,sans-serif">${txt}</text>`}
+return`<svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block;pointer-events:none">${g}</svg>`}
+const PGT=['Hours per day','Accuracy per day (%)','Correct gaps per day','New texts: first-try score (%)'];
+R.stats=function(){const first=[...D.attempts.filter(a=>a.user===D.me).map(a=>DAY(a.ts)),...timeRows().filter(r=>r.user===D.me).map(r=>r.day)].sort()[0];
+PGR.max=Math.max(14,first?Math.round((new Date(DAY(Date.now()))-new Date(first))/864e5)+1:0);PGR.n=14;PGR.off=0;PGL.max=PGL.n=PGR.max;PGL.off=0;
+app.innerHTML=`<h1>📈 Progress</h1><p class="mut">Pinch on a chart to show more or fewer days. Swipe sideways with two fingers to move through time. Click to see a number.</p><p><b id="pgr"></b> <button class="g" onclick="PGR.n=14;PGL.n=PGL.max;PGR.off=PGL.off=0;pgDraw()">Reset</button></p><div id="pgk"></div>${PGT.map((t,i)=>`<div class="card" style="margin-bottom:14px"><h2>${t}</h2><div class="mut" id="pgh${i}" style="min-height:1.4em"></div><div class="pgz" data-i="${i}" id="pgz${i}" style="overscroll-behavior:contain auto"></div></div>`).join('')}<div id="pgw"></div>`;
+document.querySelectorAll('.pgz').forEach(pgBind);pgDraw()};
+/* zoom around the pointer: the day under it stays where it is */
+function pgZoom(S,n,f){n=Math.min(S.max,Math.max(5,n));S.off+=(1-f)*(S.n-n);S.n=n;pgLater(S)}
+let pgWait=false;function pgLater(S){S.off=Math.min(S.max-S.n,Math.max(0,S.off));if(pgWait)return;pgWait=true;requestAnimationFrame(()=>{pgWait=false;if(document.getElementById('pgk'))pgDraw()})}
+function pgBind(el){const S=el.dataset.i==='3'?PGL:PGR;let n0=0,f0=.5;const frac=e=>{const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;return Math.min(1,Math.max(0,(x*800-44)/756))};
+/* Chrome and Firefox report a pinch as ctrl + wheel */
+el.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();pgZoom(S,S.n*Math.exp(e.deltaY*.01),frac(e))}else if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){e.preventDefault();S.off-=e.deltaX/el.clientWidth*S.n;pgLater(S)}},{passive:false});
+/* Safari reports a pinch as gesture events */
+el.addEventListener('gesturestart',e=>{e.preventDefault();n0=S.n;f0=e.clientX?frac(e):.5},{passive:false});
+el.addEventListener('gesturechange',e=>{e.preventDefault();pgZoom(S,n0/e.scale,f0)},{passive:false});
+el.addEventListener('click',e=>{const d=el.pgDays,at=frac(e)*d.length-.5;let k=-1;el.pgVals.forEach((v,i)=>{if(v!=null&&(k<0||Math.abs(i-at)<Math.abs(k-at)))k=i});if(k<0)return;el.pgSel=d[k];pgDraw()});
+el.addEventListener('mousemove',e=>{const d=el.pgDays,k=Math.min(d.length-1,Math.floor(frac(e)*d.length)),v=el.pgVals[k];document.getElementById('pgh'+el.dataset.i).textContent=`${d[k].slice(8)}.${d[k].slice(5,7)}.${d[k].slice(0,4)}: ${v==null?'nothing done':(+v.toFixed(1))+el.pgUnit}`})}
+function pgDraw(){const who=[D.me],all=D.attempts.filter(a=>who.includes(a.user)),rows=timeRows().filter(r=>who.includes(r.user));
+const len=Math.round(PGR.n),off=Math.round(PGR.off),days=[];for(let i=len-1+off;i>=off;i--){const d=dayOf(Date.now());d.setHours(12);d.setDate(d.getDate()-i);days.push(DAY(d.getTime()))}
+const inR=d=>d>=days[0]&&d<=days[days.length-1],U=who.map(u=>{const A=all.filter(a=>a.user===u&&inR(DAY(a.ts))).sort((x,y)=>x.ts-y.ts),by=days.map(d=>A.filter(a=>DAY(a.ts)===d)),sec=days.map(d=>sum(rows.filter(r=>r.user===u&&r.day===d),r=>r.secs));return{u,c:PGC[u],A,by,sec}});
+const acc=l=>l.length?100*sum(l,a=>a.correct)/Math.max(1,sum(l,a=>a.total)):null,ser=f=>U.map(x=>({u:x.u,c:x.c,v:f(x)}));
+const streak=x=>{let k=0,i=days.length-1;const on=i=>x.by[i].length||x.sec[i];if(!on(i))i--;while(i>=0&&on(i)){k++;i--}return k};
+const kpi=[['Time',x=>(sum(x.sec,v=>v)/3600).toFixed(1)+' h'],['Days active',x=>x.by.filter((l,i)=>l.length||x.sec[i]).length+' / '+len],['Streak',x=>streak(x)+' days'],['C-tests done',x=>x.A.filter(a=>!isBl(a)).length],['Blitz items',x=>x.A.filter(isBl).length],['Correct gaps',x=>sum(x.A,a=>a.correct)],['Accuracy',x=>x.A.length?Math.round(acc(x.A))+'%':'–'],['C-test accuracy',x=>{const l=x.A.filter(a=>!isBl(a));return l.length?Math.round(acc(l))+'%':'–'}],['Blitz accuracy',x=>{const l=x.A.filter(isBl);return l.length?Math.round(acc(l))+'%':'–'}],['Seconds per gap',x=>{const l=x.A.filter(a=>!isBl(a));return l.length?(sum(l,a=>a.secs)/Math.max(1,sum(l,a=>a.total))).toFixed(1):'–'}]];
+const tab=(k,v,l)=>`<button class="${PGR[k]===v?'on':''}" onclick="pgSet('${k}',${typeof v==='string'?`'${v}'`:v})">${l}</button>`,name=u=>u[0].toUpperCase()+u.slice(1);
+const words=x=>{const m={};x.A.forEach(a=>(a.mistakes||[]).forEach(k=>{if(k.correct){const w=k.correct;m[w]=(m[w]||0)+1}}));return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,12)};
+const ranks=x=>{const c=[0,0,0,0];tests().forEach(t=>{const st=tstat(x.u,t.id);if(st.rank)c[st.rank]++});return c};
+const put=(id,h)=>document.getElementById(id).innerHTML=h,x=U[0],fmt=d=>d.slice(8)+'.'+d.slice(5,7)+'.'+d.slice(0,4);
+put('pgr',`${fmt(days[0])} – ${fmt(days[len-1])} · ${len} days`);put('pgk',`<div class="card" style="margin-bottom:14px;overflow-x:auto"><table><tr><th></th>${U.map(x=>`<th style="color:${x.c}">● ${name(x.u)}</th>`).join('')}</tr>${kpi.map(([l,f])=>`<tr><td>${l}</td>${U.map(x=>`<td><b>${f(x)}</b></td>`).join('')}</tr>`).join('')}<tr><td>Mastered · Crimson · Sapphire</td>${U.map(x=>`<td><b>${ranks(x).slice(1).join(' · ')}</b></td>`).join('')}</tr></table></div>`);put('pgw',`<div class="grid">${U.map(x=>{const w=words(x),mx=w.length?w[0][1]:1;return`<div class="card"><h2>${name(x.u)}: most missed words</h2>${w.map(([k,n])=>`<div style="display:flex;align-items:center;gap:8px;margin:5px 0"><span style="width:45%;overflow-wrap:anywhere">${esc(k)}</span><span style="height:10px;width:${n/mx*45}%;background:${x.c};border-radius:5px"></span><b>${n}</b></div>`).join('')||'<p class="mut">No mistakes in this period.</p>'}</div>`}).join('')}</div>`);
+/* first ever try of each C-test, averaged per day; days with none stay empty and the line skips them */
+const seen=new Set(),fresh={};D.attempts.filter(a=>a.user===D.me&&!isBl(a)&&!String(a.testId).startsWith('diag')&&a.total>0).sort((p,q)=>p.ts-q.ts).forEach(a=>{if(seen.has(a.testId))return;seen.add(a.testId);(fresh[DAY(a.ts)]=fresh[DAY(a.ts)]||[]).push(100*a.correct/a.total)});
+const long=[];for(let i=Math.round(PGL.n)-1+Math.round(PGL.off);i>=Math.round(PGL.off);i--){const d=dayOf(Date.now());d.setHours(12);d.setDate(d.getDate()-i);long.push(DAY(d.getTime()))}
+const V=[[days,x.sec.map(v=>v/3600),' h',false,0,1],[days,x.by.map(acc),'%',true,100],[days,x.by.map(l=>sum(l,a=>a.correct)),' gaps'],
+[long,long.map(d=>fresh[d]?sum(fresh[d],v=>v)/fresh[d].length:null),'%',true,100,0,k=>` · ${fresh[long[k]].length} new`]];
+V.forEach(([ds,v,unit,line,top,dp,note],i)=>{const el=document.getElementById('pgz'+i);el.pgDays=ds;el.pgVals=v;el.pgUnit=unit;el.innerHTML=pgChart('',ds,[{u:x.u,c:x.c,v}],unit,line,top,dp,el.pgSel,note)})}
 
 $('#logo').onclick=()=>go(D.me?'subject':'users');
 if(D.me&&!USERS.includes(D.me))D.me=null;
