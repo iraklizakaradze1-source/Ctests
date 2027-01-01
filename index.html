@@ -267,7 +267,9 @@ const dwTopic=t=>DWSUBS[t.topic]?t.topic:'Other';
 const subOk=t=>grp(t)!==DWG||!lf.t.length||lf.t.includes(dwTopic(t));
 /* "Worked on": lf.y is false, 't' (checked today) or 'y' (checked yesterday), by this device's calendar day */
 /* a study day runs from 5 am to 5 am: anything before 5 am counts for the previous day */
-function dayOf(ts){const d=new Date(ts);if(d.getHours()<5)d.setDate(d.getDate()-1);return d}
+/* one-off: on 1 January 2027 the day starts at 6 am */
+function cutH(d){return d.getFullYear()===2027&&d.getMonth()===0&&d.getDate()===1?6:5}
+function dayOf(ts){const d=new Date(ts);if(d.getHours()<cutH(d))d.setDate(d.getDate()-1);return d}
 const ydOk=(id,w=lf.y)=>{if(!w)return true;const d=dayOf(Date.now());if(w==='y')d.setDate(d.getDate()-1);const day=d.toDateString();return D.attempts.some(a=>a.user===D.me&&a.testId===id&&dayOf(a.ts).toDateString()===day)};
 const stOk=st=>lf.s==='all'||(lf.s==='new'?!st.n:lf.s==='mast'?!!st.gold:st.n>0&&!st.gold);
 const grp=t=>t.title.includes(' · ')?t.title.split(' · ')[0]:'Eigene';
@@ -335,7 +337,7 @@ if(!A.length)return'<h3>Your attempts</h3><p class="mut" style="margin:6px 0 0">
 const pc=a=>Math.round(a.correct/a.total*100),n=A.length,bs=Math.max(...A.map(pc))+'%',at=Math.round(A.reduce((x,a)=>x+a.secs,0)/n);
 const bl=(v,l)=>`<div><b>${v}</b><span class="mut">${l}</span></div>`;
 let h=`<h3>Your attempts</h3><div class="ast">${bl(n,'tries')}${bl(n>1?pc(A[0])+'% → '+pc(A[n-1])+'%':pc(A[0])+'%',n>1?'first → latest':'first try')}${bl(bs,'best accuracy')}${bl(fmt(at),'avg time')}<div><span class="chip${st.gold?' gold':''}${st.rank>1?' r'+st.rank:''}" style="--c:var(${st.c})">${st.gold?'★ ':''}${st.label}${starHtml(st.sap)}</span></div></div>`;
-h+=`<table><tr><th>#</th><th>When</th><th>Result</th><th>Accuracy</th><th>Time</th></tr>${A.map((a,i)=>`<tr><td>${i+1}</td><td>${new Date(a.ts).toLocaleDateString()} ${new Date(a.ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</td><td>${a.correct}/${a.total}</td><td>${pc(a)}%</td><td>${fmt(a.secs)}</td></tr>`).reverse().join('')}</table>`;
+h+=`<table><tr><th>#</th><th>When</th><th>Result</th><th>Accuracy</th><th>Time</th></tr>${A.map((a,i)=>`<tr><td>${i+1}</td><td>${dayOf(a.ts).toLocaleDateString()} ${new Date(a.ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</td><td>${a.correct}/${a.total}</td><td>${pc(a)}%</td><td>${fmt(a.secs)}</td></tr>`).reverse().join('')}</table>`;
 const g={};A.forEach(a=>a.mistakes.forEach(m=>{(g[m.gap]=g[m.gap]||{m,l:[]}).l.push(m)}));const ks=Object.keys(g).sort((x,y)=>g[y].l.length-g[x].l.length);
 if(ks.length){h+=T&&T.checked&&T.test.id===t.id?`<div class="lab" style="padding-left:0;margin-top:14px">Most-missed gaps</div><table><tr><th>Gap</th><th>Answer</th><th>Your mistakes</th><th>Wrong</th></tr>${ks.slice(0,8).map(k=>{const{m,l}=g[k];return`<tr><td>#${+k+1}</td><td><b>${esc(m.correct)}</b></td><td>${l.map(x=>`<span class="tag">${esc(x.given+(x.typed||'…'))}</span>`).join('')}</td><td>${l.length}/${n}</td></tr>`}).join('')}</table>`:'<p class="mut" style="margin:12px 0 0">Your most-missed gaps appear here after you check this run.</p>'}
 return h}
@@ -3083,7 +3085,10 @@ if(D.me&&!document.hidden&&document.hasFocus()&&now-tkA<=IDLE){const K=D.me+(isM
 if(!mm[day])mm[day]={t0:now-(u[day]||0)*1000};mm[day].ts=now;u[day]=(u[day]||0)+dt;DIRTY.add(K+'|'+day);tkD=true}
 if(now-tkP>=30000){tkP=now;flushTime()}},5000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flushTime()});addEventListener('pagehide',flushTime);
-function timeRows(){const o=[];Object.entries(D.time||{}).forEach(([u,m])=>Object.keys(m).forEach(day=>{if(okRow(mrow(u,day)))o.push({user:u,day,secs:m[day]})}));Object.values(RT).forEach(r=>{if(r.dev!==DEV)o.push({user:r.user,day:r.day,secs:r.secs})});return o}
+function rawTimeRows(){const o=[];Object.entries(D.time||{}).forEach(([u,m])=>Object.keys(m).forEach(day=>{if(okRow(mrow(u,day)))o.push({user:u,day,secs:m[day]})}));Object.values(RT).forEach(r=>{if(r.dev!==DEV)o.push({user:r.user,day:r.day,secs:r.secs,ts:r.ts})});return o}
+/* time saved under the calendar date, with its last activity before that date's cut-off, belongs to the day before */
+function timeRows(){return rawTimeRows().map(r=>{const m=r.ts!=null?r:(D.tmeta[r.user]||{})[r.day];if(!m||m.ts==null)return r;
+const c=new Date(r.day+'T00:00:00');c.setHours(cutH(c));return m.ts<c.getTime()?{...r,day:DAY(m.ts)}:r})}
 const fmtDur=x=>{x=Math.round(x);if(x<60)return x+'s';const m=Math.round(x/60);return m<60?m+' min':Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m'};
 const isBl=a=>String(a.testId).startsWith('blitz-'),sum=(l,f)=>l.reduce((s,x)=>s+f(x),0);
 function uStats(u){const cut=ac.p==='all'?'':DAY(Date.now()-(+ac.p-1)*864e5);
