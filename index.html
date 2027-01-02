@@ -1086,11 +1086,11 @@ let B=null;
 function bz(){if(B){clearInterval(B.iv);clearTimeout(B.to)}}
 // ----- Smart Blitz: picks items from your own mistakes -----
 const PLAB={A:'Akkusativ prepositions',D:'Dativ prepositions',G:'Genitiv prepositions',WA:'two-way, Wohin? (Akk)',WD:'two-way, Wo? (Dat)',VA:'verb + Akk preposition',VD:'verb + Dat preposition'};
-const bLabel=c=>c==='v'?'vocabulary half-words':c.startsWith('a:')?'adjective ending -'+c.slice(2):c.startsWith('p:')?(PLAB[c.slice(2)]||'prepositions'):c;
+const bLabel=c=>({pl:'plurals',akk:'Akkusativ',dat:'Dativ',gen:'Genitiv'})[c]||(c==='v'?'vocabulary half-words':c.startsWith('a:')?'adjective ending -'+c.slice(2):c.startsWith('p:')?(PLAB[c.slice(2)]||'prepositions'):c);
 const gapsOf=t=>parse({text:t}).filter(x=>typeof x==='object');
-const catsOf=it=>it.k==='a'?gapsOf(it.t).map(g=>'a:'+g.m.split('/')[0].trim()):[it.k==='p'?'p:'+it.cs:'v'];
+const catsOf=it=>it.k==='a'?gapsOf(it.t).map(g=>'a:'+g.m.split('/')[0].trim()):[it.k==='p'?'p:'+it.cs:['pl','akk','dat','gen'].includes(it.k)?it.k:'v'];
 const prepGap=x=>cgap(x[2].replace(/\[(.+?)\]/g,'$1'),[...x[2].matchAll(/\[(.+?)\]/g)].map(m=>m[1].toLowerCase()));
-function bItemOf(id){const k=String(id).slice(6);if(k[0]==='p'){const n=+k.slice(1),x=PREP[n];return x?{k:'v',i:'p'+n,t:prepGap(x)}:null}const x=BLITZ[+k-BASE];return x?{k:x[0],t:x[1],i:+k}:null}
+function bItemOf(id){const k=String(id).slice(6);if(k[0]==='p'){const n=+k.slice(1),x=PREP[n];return x?{k:'v',i:'p'+n,t:prepGap(x)}:null}const x=+k>=EZ_BASE?EZ[+k-EZ_BASE]:BLITZ[+k-BASE];return x?{k:x[0],t:x[1],i:+k}:null}
 const bPlain=t=>t.replace(/\{([^|{}]*)\|([^{}]*)\}/g,(_,g,m)=>g+m.split('/')[0].trim());
 function bStats(u){const ex={},ms={},items={};
 D.attempts.filter(a=>a.user===u&&isBl(a)).sort((x,y)=>x.ts-y.ts).forEach(a=>{const it=bItemOf(a.testId);if(!it)return;(items[a.testId]=items[a.testId]||[]).push(a);
@@ -1107,7 +1107,7 @@ const d=(Date.now()-last.ts)/864e5,iv=[.25,1,3,7,14][Math.min(streak,4)],due=Mat
 let s=.15+1.6*e+.5*due*(.4+e)+.9*wk;if(streak>=3&&e<.1)s*=.3;
 const why=streak===0&&last.correct<last.total?'you missed this last time':e>=.3?'you often miss this one':wr>=.4?'weak spot: '+wl:due>=1?'due for review':'refresher';
 return{s,why}}
-function bPick(){const st=bStats(D.me),rec=new Set(B.recent),pool=BLITZ.map((x,i)=>({i:i+BASE,k:x[0],t:x[1]})).filter(it=>!rec.has(it.i)&&gapsOf(it.t).length&&bShort(it.t));
+function bPick(){const st=bStats(D.me),rec=new Set(B.recent),pool=ezItems().filter(it=>!rec.has(it.i)&&gapsOf(it.t).length&&bShort(it.t));
 const sc=pool.map(it=>{const r=bScore(it,st);return{it,w:r.s*r.s+.02,why:r.why}}),tot=sc.reduce((a,x)=>a+x.w,0);let r=Math.random()*tot,pick=sc[sc.length-1];for(const x of sc){r-=x.w;if(r<=0){pick=x;break}}
 B.recent.push(pick.it.i);if(B.recent.length>25)B.recent.shift();pick.it.why=pick.why;return pick.it}
 function bWeak(){const st=bStats(D.me);if(!Object.keys(st.items).length)return'';
@@ -1149,9 +1149,12 @@ function bpScroll(){const t=document.querySelector('.bpt');if(t)t.scrollLeft=Mat
 R.blitz=function(){bz();B=null;app.innerHTML=`<div style="max-width:760px;margin:32px auto;text-align:center"><h1>⚡ Blitz</h1><div class="card" style="text-align:left"><div id="bpw">${bpBar(Math.min(bpShown()??bpTotal(),bpTotal()))}</div><div class="mut" style="font-size:12px;text-align:center">Tap an unlocked badge to use its colour in the game</div></div><p><button onclick="bStart()" style="min-width:140px;font-size:15px;font-weight:600;padding:9px 28px;border-radius:9px">Play</button></p></div>`;bpScroll();bpGrow()};
 /* Blitz is short and fast: at most 8 gaps and 200 characters. Longer items stay in BLITZ (ids are positions) but are never picked. */
 /* a lone sentence with more than 2 gaps gives too little to go on */
+/* easy speed set: short sentences on plurals and cases. Ids start at 30000, so older Blitz history keeps its ids */
+const EZ_BASE=30000,EZ=[["pl","ein Kind, zwei {Kind|er}"],["pl","ein Buch, drei {Büch|er}"],["pl","eine Frau, viele {Frau|en}"],["pl","ein Tisch, vier {Tisch|e}"],["pl","eine Blume, zehn {Blume|n}"],["pl","ein Haus, zwei {Häus|er}"],["pl","ein Stuhl, sechs {Stühl|e}"],["pl","eine Uhr, zwei {Uhr|en}"],["pl","ein Auto, drei {Auto|s}"],["pl","ein Apfelbaum, zwei {Apfelbäum|e}"],["pl","ein Bild, viele {Bild|er}"],["pl","eine Straße, zwei {Straße|n}"],["pl","ein Hund, drei {Hund|e}"],["pl","eine Tür, zwei {Tür|en}"],["pl","ein Mann, zwei {Männ|er}"],["pl","eine Stadt, viele {Städt|e}"],["pl","ein Student, zwei {Student|en}"],["pl","eine Lehrerin, zwei {Lehrerin|nen}"],["pl","ein Foto, fünf {Foto|s}"],["pl","ein Glas, zwei {Gläs|er}"],["akk","Ich sehe {d|en} Hund."],["akk","Er kauft {ein|en} Apfel."],["akk","Wir besuchen {d|ie} Oma."],["akk","Sie liest {d|as} Buch."],["akk","Hast du {ein|en} Stift?"],["akk","Das ist für {mein|en} Bruder."],["akk","Wir gehen durch {d|en} Park."],["akk","Ich komme ohne {mein|e} Brille."],["akk","Er stellt die Tasse auf {d|en} Tisch."],["akk","Ich gehe in {d|ie} Küche."],["akk","Sie hängt das Bild an {d|ie} Wand."],["akk","Wir brauchen {ein|en} neuen Schrank."],["akk","Er fragt {d|en} Lehrer."],["akk","Ich trinke {ein|en} Kaffee."],["dat","Ich helfe {d|em} Mann."],["dat","Er fährt mit {d|em} Bus."],["dat","Sie wohnt bei {ihr|er} Tante."],["dat","Ich komme aus {d|er} Schweiz."],["dat","Nach {d|em} Essen schlafe ich."],["dat","Wir sprechen mit {d|en} Kindern."],["dat","Das Buch liegt auf {d|em} Tisch."],["dat","Ich bin in {d|er} Küche."],["dat","Er dankt {sein|er} Mutter."],["dat","Das Auto gehört {mein|em} Vater."],["dat","Seit {ein|em} Jahr lerne ich Deutsch."],["dat","Sie geht {zu|m} Arzt."],["dat","Ich gebe {d|er} Frau den Schlüssel."],["dat","Die Lampe hängt über {d|em} Bett."],["gen","Das ist das Auto {mein|es} Vaters."],["gen","Die Farbe {d|er} Blume ist rot."],["gen","Wegen {d|es} Regens bleiben wir hier."],["gen","Während {d|er} Pause esse ich."],["gen","Trotz {d|es} Wetters gehen wir raus."],["gen","Der Name {d|es} Kindes ist Nino."],["gen","Die Tasche {d|er} Lehrerin ist neu."],["gen","Das Dach {d|es} Hauses ist alt."],["gen","Am Ende {d|es} Monats habe ich wenig Geld."],["gen","Die Eltern {mein|er} Freundin sind nett."],["gen","Statt {ein|es} Briefes schickt er eine Mail."],["gen","Das Zimmer {d|er} Kinder ist klein."]];
+const ezItems=()=>EZ.map((x,i)=>({i:i+EZ_BASE,k:x[0],t:x[1]}));
 const bShort=t=>(t.match(/\{/g)||[]).length<=(/[.!?:]["“”]?\s+[{A-ZÄÖÜ„]/.test(t)?8:2)&&t.replace(/\{([^|{}]*)\|([^{}]*)\}/g,(_,a,m)=>a+m.split('/')[0]).length<=200;
 function bQueue(){const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-return sh(BLITZ.map((x,i)=>({i:i+BASE,k:x[0],t:x[1]}))).slice(0,10)}
+return sh(ezItems()).slice(0,10)}
 /* new badge: a wave in its colour washes over the whole page, with confetti and the level tune */
 function bqWave(i){const[name,g,fg,glow]=BP[i];document.querySelectorAll('.bqw').forEach(e=>e.remove());
 const dark=getComputedStyle(document.body).backgroundColor.match(/\d+/g).slice(0,3).reduce((a,b)=>a+ +b,0)<380;
@@ -1176,10 +1179,9 @@ setTimeout(()=>requestAnimationFrame(step),350)}
 function bStart(){bz();if(bpSeen()===null)bpSeen(bpUnlocked());if(bpShown()===null)bpShown(bpTotal());B={rid:Date.now(),skin:bpVars(),q:[],n:0,streak:0,max:0,res:[],iv:null,to:null,mode:'smart',recent:[]};bNext()}
 function bNext(){if(!B)return;if(B.n>=B.q.length){if(B.mode==='smart')B.q.push(bPick());else{const nq=bQueue(),last=B.q[B.q.length-1];if(nq.length>1&&nq[0].i===last.i)nq.push(nq.shift());B.q=B.q.concat(nq)}}
 const it=B.q[B.n],tok=parse({text:it.t}),g=tok.filter(x=>typeof x==='object').length;
-B.cur={it,tok,g,total:(it.i>=KFROM?g*6+5:g*5+4)*1000,t0:Date.now(),done:false};
+B.cur={it,tok,g,total:(g*3+5)*1000,t0:Date.now(),done:false};
 app.innerHTML=`<div class="bq" style="${B.skin}"><div class="bqh"><span>Question ${B.n+1}</span><span id="bsk" title="Streak">🔥 ${B.streak}</span><span class="sp"></span><span><span id="bc">0</span> s</span><button class="bqend" onclick="bEnd()">End round</button></div><div class="bqt"><div id="bb"></div></div><div class="bqc"><div class="bqbody"><div class="txt" id="bt">${tok.map(x=>typeof x==='string'?esc(x):`<span class="gap" data-c="${esc(x.g+x.m)}">${esc(x.g)}<input autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></span>`).join('')}</div></div></div><div id="br"><div class="bqf"><button class="bqgo" onclick="bSubmit()">Check</button></div></div></div>`;
-/* each gap gets its width once, from the answer, so the sentence never moves while typing */
-{const m=document.createElement('span');m.style.cssText='position:absolute;visibility:hidden;white-space:pre';$('#bt').append(m);const gs=tok.filter(x=>typeof x==='object');document.querySelectorAll('#bt .gap input').forEach((el,k)=>{const w=Math.max(...gs[k].m.split('/').map(a=>{m.textContent=a.trim();return m.offsetWidth}));el.style.setProperty('--w',`max(2.8em,calc(${w}px + .35em))`)});m.remove()}
+document.querySelectorAll('#bt .gap input').forEach(el=>el.style.setProperty('--w','3.4em'));
 const ins=[...document.querySelectorAll('#bt .gap input')];
 ins.forEach((el,i)=>{el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ins[i+1]?ins[i+1].focus():bSubmit()}else if(e.key===' '||e.key==='ArrowRight'){if(ins[i+1]){e.preventDefault();ins[i+1].focus()}}else if(e.key==='Backspace'&&!el.value&&ins[i-1]){e.preventDefault();ins[i-1].focus()}else if(e.key==='ArrowLeft'&&ins[i-1]&&el.selectionStart===0)ins[i-1].focus()}});
 ins[0].focus();const c=B.cur;
@@ -3355,17 +3357,6 @@ const done=()=>{ntSet(i,f,1);ntClose(e);view();e.focus()};
 f.oninput=()=>ntSet(i,f);f.onkeydown=ev=>{ev.stopPropagation();if(ev.key==='Enter'){ev.preventDefault();done()}else if(ev.key==='Escape'){ntClose(e);view()}};
 f.onblur=ev=>{if(!p.contains(ev.relatedTarget)){ntSet(i,f,1);ntClose(e);view()}};p.querySelector('button').onclick=done};
 e.onmouseenter=e.onfocus=e.onclick=fit;view()}
-</script>
-<style>
-#bt .gap.near:not(.ok):not(.wrong) input{border-bottom:2px solid #4caf7a}
-#bt .gap.off:not(.ok):not(.wrong) input{border-bottom:2px solid #e06c6c}
-</style>
-<script>
-/* Blitz only: underline is green at half the word (rounded down) or one more, plain otherwise */
-document.addEventListener('input',ev=>{const e=ev.target.closest&&ev.target.closest('#bt .gap');if(!e||!B||!B.cur)return;
-const i=[...document.querySelectorAll('#bt .gap')].indexOf(e),g=B.cur.tok.filter(x=>typeof x==='object')[i],n=ev.target.value.trim().length;
-const fit=g.m.split('/').some(a=>{const h=Math.floor((g.g+a.trim()).length/2);return n===h||n===h+1});
-e.classList.toggle('near',fit)});
 </script>
 <style>
 #bt .gap.typo input{border-bottom:2px dashed #cd9a52}
