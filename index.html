@@ -2865,7 +2865,7 @@ return`<svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block;pointer-even
 const PGT=['Hours per day','Accuracy per day (%)','Correct gaps per day','New texts: first-try score (%)'];
 R.stats=function(){const first=[...D.attempts.filter(a=>a.user===D.me).map(a=>DAY(a.ts)),...timeRows().filter(r=>r.user===D.me).map(r=>r.day)].sort()[0];
 PGR.max=Math.max(14,first?Math.round((new Date(DAY(Date.now()))-new Date(first))/864e5)+1:0);PGR.n=14;PGR.off=0;PGL.max=PGL.n=PGR.max;PGL.off=0;
-app.innerHTML=`<h1>📈 Progress</h1><p class="mut">Pinch on a chart to show more or fewer days. Swipe sideways with two fingers to move through time. Click to see a number. The first-try chart always shows every text.</p><p><b id="pgr"></b> <button class="g" onclick="PGR.n=14;PGL.n=PGL.max;PGR.off=PGL.off=0;pgDraw()">Reset</button></p><div id="pgk"></div>${PGT.map((t,i)=>`<div class="card" style="margin-bottom:14px"><h2>${t}</h2><div class="mut" id="pgh${i}" style="min-height:1.4em"></div><div class="pgz" data-i="${i}" id="pgz${i}" style="overscroll-behavior:contain auto"></div></div>`).join('')}<div id="pgw"></div>`;
+app.innerHTML=`<h1>📈 Progress</h1><p class="mut">Pinch on a chart to show more or fewer days. Swipe sideways with two fingers to move through time. Click to see a number. The first-try chart averages every 2 days of new texts.</p><p><b id="pgr"></b> <button class="g" onclick="PGR.n=14;PGL.n=PGL.max;PGR.off=PGL.off=0;pgDraw()">Reset</button></p><div id="pgk"></div>${PGT.map((t,i)=>`<div class="card" style="margin-bottom:14px"><h2>${t}</h2><div class="mut" id="pgh${i}" style="min-height:1.4em"></div><div class="pgz" data-i="${i}" id="pgz${i}" style="overscroll-behavior:contain auto"></div></div>`).join('')}<div id="pgw"></div>`;
 document.querySelectorAll('.pgz').forEach(pgBind);pgDraw()};
 /* zoom around the pointer: the day under it stays where it is */
 function pgZoom(S,n,f){n=Math.min(S.max,Math.max(5,n));S.off+=(1-f)*(S.n-n);S.n=n;pgLater(S)}
@@ -2891,8 +2891,11 @@ const put=(id,h)=>document.getElementById(id).innerHTML=h,x=U[0],fmt=d=>d.slice(
 put('pgr',`${fmt(days[0])} – ${fmt(days[len-1])} · ${len} days`);put('pgk',`<div class="card" style="margin-bottom:14px;overflow-x:auto"><table><tr><th></th>${U.map(x=>`<th style="color:${x.c}">● ${name(x.u)}</th>`).join('')}</tr>${kpi.map(([l,f])=>`<tr><td>${l}</td>${U.map(x=>`<td><b>${f(x)}</b></td>`).join('')}</tr>`).join('')}<tr><td>Mastered · Crimson · Sapphire</td>${U.map(x=>`<td><b>${ranks(x).slice(1).join(' · ')}</b></td>`).join('')}</tr></table></div>`);put('pgw',`<div class="grid">${U.map(x=>{const w=words(x),mx=w.length?w[0][1]:1;return`<div class="card"><h2>${name(x.u)}: most missed words</h2>${w.map(([k,n])=>`<div style="display:flex;align-items:center;gap:8px;margin:5px 0"><span style="width:45%;overflow-wrap:anywhere">${esc(k)}</span><span style="height:10px;width:${n/mx*45}%;background:${x.c};border-radius:99px"></span><b>${n}</b></div>`).join('')||'<p class="mut">No mistakes in this period.</p>'}</div>`}).join('')}</div>`);
 /* first ever try of each C-test, one point per try in the order they happened */
 const seen=new Set(),tries=[];D.attempts.filter(a=>a.user===D.me&&!isBl(a)&&!String(a.testId).startsWith('diag')&&a.total>0).sort((p,q)=>p.ts-q.ts).forEach(a=>{if(seen.has(a.testId))return;seen.add(a.testId);tries.push([DAY(a.ts)+'#'+tries.length,100*a.correct/a.total])});
+/* one point = the average of all first tries over 2 days that have any; empty days don't count */
+const byDay={};tries.forEach(([k,v])=>(byDay[k.split('#')[0]]=byDay[k.split('#')[0]]||[]).push(v));
+const active=Object.keys(byDay).sort(),pairs=[];for(let i=0;i<active.length;i+=2){const l=active.slice(i,i+2).flatMap(d=>byDay[d]);pairs.push([active[i]+'#'+i,sum(l,v=>v)/l.length])}
 const V=[[days,x.sec.map(v=>v/3600),' h',false,0,1],[days,x.by.map(acc),'%',true,100],[days,x.by.map(l=>sum(l,a=>a.correct)),' gaps'],
-[tries.map(t=>t[0]),tries.map(t=>t[1]),'%',true,100]];
+[pairs.map(p=>p[0]),pairs.map(p=>p[1]),'%',true,100]];
 V.forEach(([ds,v,unit,line,top,dp,note],i)=>{const el=document.getElementById('pgz'+i);el.pgDays=ds;el.pgVals=v;if(!ds.length){el.innerHTML='<p class="mut">No first tries yet.</p>';return}el.pgUnit=unit;el.innerHTML=pgChart('',ds,[{u:x.u,c:x.c,v}],unit,line,top,dp,el.pgSel,note)})}
 
 $('#logo').onclick=()=>go(D.me?'subject':'users');
